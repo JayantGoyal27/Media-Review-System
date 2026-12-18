@@ -8,37 +8,42 @@ class Media(ABC):
         self.name = name
 
     @abstractmethod
-    def save(self, cur):
+    def save(self):
         """Insert this media into the database."""
 
-
+        
 class Movie(Media):
     type_name = "movie"
-    def save(self, cur):
-        cur.execute(
-            "INSERT INTO movie (name) VALUES (%s)",
-            (self.name, ),
-        )
-
+    def save(self):
+        with conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO movie (name,genre) VALUES (%s,%s)",
+                (self.name, self.type_name),
+            )
+        conn.commit()
 
 class Song(Media):
     type_name = "song"
 
-    def save(self, cur):
-        cur.execute(
-            "INSERT INTO movie (name, type) VALUES (%s, %s)",
-            (self.name, self.type_name),
-        )
+    def save(self):
+        with conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO songs (name, genre) VALUES (%s, %s)",
+                (self.name, self.type_name),
+            )
+        conn.commit()
 
 
 class WebShow(Media):
     type_name = "webshow"
 
-    def save(self, cur):
-        cur.execute(
-            "INSERT INTO movie (name, type) VALUES (%s, %s)",
-            (self.name, self.type_name),
-        )
+    def save(self):
+        with conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO shows (name, genre) VALUES (%s, %s)",
+                (self.name, self.type_name),
+            )
+        conn.commit()
 
 
 class MediaFactory:
@@ -58,10 +63,26 @@ class MediaFactory:
 
 
 
-media = MediaFactory.createMedia("saiyaara", "movie")
-with conn.cursor() as cur:
-    media.save(cur)
-conn.commit()
+# media = MediaFactory.createMedia("saiyaara", "movie")
+# media.save()
+
+def bulkListing(movies):
+    for m,g in movies.items():
+        media=MediaFactory.createMedia(m,g)
+        media.save()
+
+movies = {
+    "Inception": "movie",
+    "Interstellar": "movie",
+    "The Dark Knight": "movie",
+    "Shape of You": "song",
+    "Blinding Lights": "song",
+    "Kesariya": "song",
+    "Stranger Things": "webshow",
+    "Money Heist": "webshow",
+    "The Boys": "webshow"
+}
+bulkListing(movies)
 
 # THIS IS A ANOTHER WAY :
 
