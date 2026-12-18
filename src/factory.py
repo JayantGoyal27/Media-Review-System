@@ -1,5 +1,6 @@
 from db import connection as conn
 from abc import ABC, abstractmethod
+import psycopg2
 
 class Media(ABC):
     type_name = None
@@ -11,16 +12,31 @@ class Media(ABC):
     def save(self):
         """Insert this media into the database."""
 
+    def delete(self):
+        pass
+
         
 class Movie(Media):
     type_name = "movie"
     def save(self):
-        with conn.cursor() as cur:
-            cur.execute(
-                "INSERT INTO movie (name,genre) VALUES (%s,%s)",
-                (self.name, self.type_name),
-            )
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "INSERT INTO movie (name,genre) VALUES (%s,%s)",
+                    (self.name.lower(), self.type_name),
+                )
+        except psycopg2.errors.UniqueViolation as e:
+            print(e)
         conn.commit()
+
+    def delete(self):
+        try:
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM movie WHERE name=%s",(self.name,))
+        except:
+            pass
+        finally:
+            conn.commit()
 
 class Song(Media):
     type_name = "song"
@@ -33,17 +49,38 @@ class Song(Media):
             )
         conn.commit()
 
+    def delete(self):
+        try:
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM songs WHERE name=%s",(self.name,))
+        except:
+            pass
+        finally:
+            conn.commit()
+
+
 
 class WebShow(Media):
     type_name = "webshow"
 
     def save(self):
+        
         with conn.cursor() as cur:
             cur.execute(
                 "INSERT INTO shows (name, genre) VALUES (%s, %s)",
                 (self.name, self.type_name),
             )
         conn.commit()
+
+    def delete(self):
+        try:
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM shows WHERE name=%s",(self.name,))
+        except:
+            pass
+        finally:
+            conn.commit()
+
 
 
 class MediaFactory:
@@ -57,6 +94,14 @@ class MediaFactory:
     def createMedia(name, type):
         try:
             media_class = MediaFactory._registry[type.upper()]
+        except KeyError:
+            raise ValueError(f"YOU HAVE INPUTED A WRONG TYPE: {type}")
+        return media_class(name)
+
+    @staticmethod
+    def deleteMedia(name, type):
+        try:
+            media_class=MediaFactory._registry[type.upper()]
         except KeyError:
             raise ValueError(f"YOU HAVE INPUTED A WRONG TYPE: {type}")
         return media_class(name)
@@ -85,6 +130,8 @@ movies = {
 
 
 bulkListing(movies)
+m=MediaFactory.deleteMedia("inception","movie")
+m.delete()
 
 # THIS IS A ANOTHER WAY :
 
