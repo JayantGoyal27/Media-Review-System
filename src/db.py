@@ -1,6 +1,6 @@
 # FOR SYNCRONOUS EXECUTION
 import psycopg
-connection=psycopg.connect(dbname="demo",
+connection=psycopg.connect(dbname="media_review",
                       user="postgres",
                       host="localhost",
                       password="Jayant.123",
