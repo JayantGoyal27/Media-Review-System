@@ -1,37 +1,65 @@
 from db import connection as conn
+import csv
 
-def InsertReview(mid,rating):
-    with conn.cursor() as cur:
-        cur.execute("INSERT INTO reviews (mediaID,rating) VALUES(%s,%s)",(mid,rating))
-    # try:
-    #     with conn.cursor() as cur:
-    #         cur.execute("INSERT INTO reviews (mediaID,rating) VALUES(%s,%s)",(mid,rating))
-    # except:
-    #     pass
-    # finally:
-    conn.commit()
+def InsertReview(uid,mid,rating,comments):
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                t"INSERT INTO reviews (userid,mediaid,ratings,comments) VALUES ({uid},{mid},{rating},{comments})"
+            )
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+
+def fetchReviews(media:str=None,k:int=None):
+    try:
+        with conn.cursor() as cur:
+            cur.execute(t"SELECT id from media where name={media}")
+            ids = [row[0] for row in cur.fetchall()]
+            print(ids)
+            cur.execute(
+                "SELECT ratings,comments FROM reviews WHERE mediaid = ANY(%s) limit %s",
+                (ids,k)
+            )
+            reviews=[row for row in cur.fetchall()]
+            print(reviews)
+    except Exception:
+        conn.rollback()
+        raise
 
 class reviewFactory:
 
     @staticmethod
-    def addReview(mid,rating):
-        return InsertReview(mid,rating)
+    def addReview(uid,mid,rating,comments):
+        return InsertReview(uid,mid,rating,comments)
 
     @staticmethod
-    def bulkReview(file):
-        with open(file) as f:
-            lines = (line for line in f)
-            listline = (s.strip().split(",") for s in lines)
-            for mid, rating in listline:
-                reviewFactory.addReview(int(mid), int(rating))
+    def bulk_review(file):
+        with open(file, "r", encoding="utf-8", newline="") as f:
+            reader = csv.reader(f)
+            for row_number, row in enumerate(reader, start=1):
+                if not row:
+                    continue
+                try:
+                    uid, mid, rating, comment = row
+                    uid = int(uid)
+                    mid = int(mid)
+                    rating = int(rating)
+                    if not 0 <= rating <= 5:
+                        raise ValueError("RATING MUST BE BETWEEN 0-5")
+                    reviewFactory.addReview(uid, mid, rating, comment)
+                except ValueError as e:
+                    print(f"Invalid data at row {row_number}: {e}")
     
     @staticmethod
-    def topK():
-        pass
+    def topK(media, k=None):
+        fetchReviews(media,k)
 
     @staticmethod
     def getRecomendation():
         pass
 
-# a=reviewFactory.addReview(1114,6)
-bulk=reviewFactory.bulkReview(file=r"src\reviews.txt")
+# a=reviewFactory.addReview(1111,11111,5,"good")
+reviewFactory.topK("saiyaara",5)
+# bulk=reviewFactory.bulk_review(file=r"src\reviews.txt")
