@@ -15,6 +15,14 @@ def deleteMedia(name,genre):
         cur.execute("DELETE FROM media WHERE name=%s AND genre=%s",(name.lower(),genre.lower()))
     conn.commit()
 
+def fetchmedia(genre):
+    with conn.cursor() as cur:
+        print(f"{genre.upper()}:")
+        cur.execute(t"SELECT * FROM {genre:i}")
+        media=cur.fetchall()
+        for mid, name, rating in media:
+            print(f"ID: {mid} | Name: {name} | Rating: {rating:.2f}")
+    
 class MediaFactory:
     
 
@@ -33,10 +41,17 @@ class MediaFactory:
         except KeyError:
             raise ValueError(f"YOU HAVE INPUTED A WRONG TYPE: {type}")
 
+    @staticmethod
+    def lists():
+        medias=["movies","songs","webshows"]
+        for media in medias:
+            fetchmedia(media)
+
+    @staticmethod
+    def medialist(genre):
+        fetchmedia(genre)
     
         
-
-
-
-media = MediaFactory.createMedia("saiyaara", "movie")
+# media = MediaFactory.createMedia("saiyaara", "movie")
 # delmedia=MediaFactory.deleteMedia("saiyaara","movie")
+# MediaFactory.lists()
