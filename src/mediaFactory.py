@@ -21,7 +21,10 @@ def fetchmedia(genre):
         cur.execute(t"SELECT * FROM {genre:i}")
         media=cur.fetchall()
         for mid, name, rating in media:
-            print(f"ID: {mid} | Name: {name} | Rating: {rating:.2f}")
+            if rating is not None:
+                print(f"ID: {mid} | Name: {name} | Rating: {rating:.2f}")
+            else:
+                print(f"ID: {mid} | Name: {name} | Rating: {rating}")
     
 class MediaFactory:
     

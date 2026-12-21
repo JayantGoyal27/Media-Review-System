@@ -10,7 +10,7 @@ def create_parser():
         required=True
     )
     
-    # ADD MEDIA
+    # ADD MEDIA - checked 
     add_media = subparsers.add_parser(
         "add-media",
         help="Add new media"
@@ -18,7 +18,7 @@ def create_parser():
     
     add_media.add_argument(
         "--type",
-        choices=["movie", "song", "show"],
+        choices=["movie", "songs", "shows"],
         required=True
     )
     
@@ -27,7 +27,7 @@ def create_parser():
         required=True
     )
     
-    # ADD REVIEW
+    # ADD REVIEW  -  checked
     add_review = subparsers.add_parser(
         "add-review",
         help="Add a review"
@@ -43,7 +43,7 @@ def create_parser():
     )
     add_review.add_argument("--comment", default="")
     
-    # LIST MEDIA
+    # LIST MEDIA - checked
     list_media = subparsers.add_parser(
         "list-media",
         help="Fetch media by type"
@@ -55,7 +55,7 @@ def create_parser():
         required=True
     )
     
-    # LIST REVIEWS
+    # LIST REVIEWS - checked
     list_reviews = subparsers.add_parser(
         "list-reviews",
         help="Fetch reviews"
@@ -64,7 +64,7 @@ def create_parser():
     list_reviews.add_argument("--name", type=str, required=True)
     list_reviews.add_argument("--k", type=int, default=None)
     
-    # BULK REVIEWS
+    # BULK REVIEWS - checked
     bulk_reviews = subparsers.add_parser(
         "bulk-reviews",
         help="Insert reviews from CSV"
