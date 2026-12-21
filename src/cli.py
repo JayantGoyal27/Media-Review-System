@@ -1,0 +1,80 @@
+import argparse
+
+def create_parser():
+    parser = argparse.ArgumentParser(
+        description="Media Review System CLI"
+    )
+    
+    subparsers = parser.add_subparsers(
+        dest="command",
+        required=True
+    )
+    
+    # ADD MEDIA - checked 
+    add_media = subparsers.add_parser(
+        "add-media",
+        help="Add new media"
+    )
+    
+    add_media.add_argument(
+        "--type",
+        choices=["movie", "songs", "shows"],
+        required=True
+    )
+    
+    add_media.add_argument(
+        "--name",
+        required=True
+    )
+    
+    # ADD REVIEW  -  checked
+    add_review = subparsers.add_parser(
+        "add-review",
+        help="Add a review"
+    )
+    
+    add_review.add_argument("--uid", type=int, required=True)
+    add_review.add_argument("--mid", type=int, required=True)
+    add_review.add_argument(
+        "--rating",
+        type=int,
+        choices=range(0, 6),
+        required=True
+    )
+    add_review.add_argument("--comment", default="")
+    
+    # LIST MEDIA - checked
+    list_media = subparsers.add_parser(
+        "list-media",
+        help="Fetch media by type"
+    )
+    
+    list_media.add_argument(
+        "--type",
+        choices=["movies", "songs", "webshows"],
+        required=True
+    )
+    
+    # LIST REVIEWS - checked
+    list_reviews = subparsers.add_parser(
+        "list-reviews",
+        help="Fetch reviews"
+    )
+    
+    list_reviews.add_argument("--name", type=str, required=True)
+    list_reviews.add_argument("--k", type=int, default=None)
+    
+    # BULK REVIEWS - checked
+    bulk_reviews = subparsers.add_parser(
+        "bulk-reviews",
+        help="Insert reviews from CSV"
+    )
+    
+    bulk_reviews.add_argument("--file", required=True)
+
+    return parser
+
+
+def parse_args():
+    parser = create_parser()
+    return parser.parse_args()
