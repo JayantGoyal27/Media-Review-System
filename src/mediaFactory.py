@@ -1,11 +1,11 @@
 from db import connection as conn
-import psycopg2
+import psycopg
 
 def setMedia(name,genre):
     try:
         with conn.cursor() as cur:
             cur.execute("INSERT INTO media(name,genre) values (%s,%s)",(name,genre))
-    except psycopg2.errors.UniqueViolation as e:
+    except psycopg.errors.UniqueViolation as e:
         print("media already contain this value")
     finally:
         conn.commit()
