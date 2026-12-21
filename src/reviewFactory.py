@@ -17,13 +17,14 @@ def fetchReviews(media:str=None,k:int=None):
         with conn.cursor() as cur:
             cur.execute(t"SELECT id from media where name={media}")
             ids = [row[0] for row in cur.fetchall()]
-            print(ids)
             cur.execute(
                 "SELECT ratings,comments FROM reviews WHERE mediaid = ANY(%s) limit %s",
                 (ids,k)
             )
-            reviews=[row for row in cur.fetchall()]
-            print(reviews)
+            reviews= cur.fetchall()
+            return reviews
+            # reviews=[row for row in cur.fetchall()]
+            # print(reviews)
     except Exception:
         conn.rollback()
         raise
@@ -32,7 +33,7 @@ class reviewFactory:
 
     @staticmethod
     def addReview(uid,mid,rating,comments):
-        return InsertReview(uid,mid,rating,comments)
+        InsertReview(uid,mid,rating,comments)
 
     @staticmethod
     def bulk_review(file):
@@ -54,12 +55,12 @@ class reviewFactory:
     
     @staticmethod
     def topK(media, k=None):
-        fetchReviews(media,k)
+        return fetchReviews(media,k)
 
     @staticmethod
     def getRecomendation():
         pass
 
 # a=reviewFactory.addReview(1111,11111,5,"good")
-reviewFactory.topK("saiyaara",5)
+# reviewFactory.topK("saiyaara")
 # bulk=reviewFactory.bulk_review(file=r"src\reviews.txt")

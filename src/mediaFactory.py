@@ -17,9 +17,11 @@ def deleteMedia(name,genre):
 
 def fetchmedia(genre):
     with conn.cursor() as cur:
+        print(f"{genre.upper()}:")
         cur.execute(t"SELECT * FROM {genre:i}")
         media=cur.fetchall()
-        return media
+        for mid, name, rating in media:
+            print(f"ID: {mid} | Name: {name} | Rating: {rating:.2f}")
     
 class MediaFactory:
     
@@ -43,10 +45,13 @@ class MediaFactory:
     def lists():
         medias=["movies","songs","webshows"]
         for media in medias:
-            print(fetchmedia(media))
+            fetchmedia(media)
 
+    @staticmethod
+    def medialist(genre):
+        fetchmedia(genre)
     
         
 # media = MediaFactory.createMedia("saiyaara", "movie")
 # delmedia=MediaFactory.deleteMedia("saiyaara","movie")
-MediaFactory.lists()
+# MediaFactory.lists()
