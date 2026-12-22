@@ -76,22 +76,24 @@ class MediaFactory:
     async def medialist(genre):
         await fetchmedia(genre)
 
-async def main():
-    async with pool:
+# async def main():
+#     async with pool:
 
-        # await MediaFactory.bulkMediaCreation("media.txt")
-        # await MediaFactory.deleteMedia("bhaagi","movie")
-        # await MediaFactory.deleteMedia("end of the world","songs")
-        # await MediaFactory.deleteMedia("house of cards","shows")
-        # await MediaFactory.lists()
-        await MediaFactory.medialist("songs")
+#         # await MediaFactory.bulkMediaCreation("media.txt")
+#         # await MediaFactory.deleteMedia("bhaagi","movie")
+#         # await MediaFactory.deleteMedia("end of the world","songs")
+#         # await MediaFactory.deleteMedia("house of cards","shows")
+#         # await MediaFactory.lists()
+#         await MediaFactory.medialist("songs")
 
-asyncio.run(
-    main(),
-    loop_factory=lambda: asyncio.SelectorEventLoop(
-        selectors.SelectSelector()
-    )
-)
+# asyncio.run(
+#     main(),
+#     loop_factory=lambda: asyncio.SelectorEventLoop(
+#         selectors.SelectSelector()
+#     )
+# )
+
+
 # media = MediaFactory.createMedia("saiyaara", "movie")
 # delmedia=MediaFactory.deleteMedia("saiyaara","movie")
 # MediaFactory.lists()

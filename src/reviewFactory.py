@@ -32,10 +32,14 @@ async def fetch_reviews(media: str, k: int | None = None):
     
     async with pool.connection() as conn:
         cur = await conn.execute(query, (media, k))
-        return await cur.fetchall()
+        results= await cur.fetchall()
+        for name,rating, comment in results:
+            print(f"NAME: {name} | Rating: {rating} | Comment: {comment}")
+        # for rating, comment in results:
+        #     print(f"Rating: {rating} | Comment: {comment}")
 
 class reviewFactory:
-    
+
     @staticmethod
     async def addReview(uid, mid, rating, comments):
         await InsertReview(uid, mid, rating, comments)
@@ -89,27 +93,27 @@ class reviewFactory:
     def getRecomendation():
         pass
 
-async def main():
-    async with pool:
-        await reviewFactory.bulk_review("reviews.txt")
-        # reviews = await fetch_reviews("suits")
-        results = await asyncio.gather(
-            fetch_reviews("saiyaara"),
-            fetch_reviews("skyfall")
-        )
-        for reviews in results:
-            for name,rating, comment in reviews:
-                print(f"NAME: {name} | Rating: {rating} | Comment: {comment}")
-        # for rating, comment in results:
-        #     print(f"Rating: {rating} | Comment: {comment}")
+# async def main():
+#     async with pool:
+#         await reviewFactory.bulk_review("reviews.txt")
+#         # reviews = await fetch_reviews("suits")
+#         results = await asyncio.gather(
+#             fetch_reviews("saiyaara"),
+#             fetch_reviews("skyfall")
+#         )
+#         for reviews in results:
+#             for name,rating, comment in reviews:
+#                 print(f"NAME: {name} | Rating: {rating} | Comment: {comment}")
+#         # for rating, comment in results:
+#         #     print(f"Rating: {rating} | Comment: {comment}")
 
 
-asyncio.run(
-    main(),
-    loop_factory=lambda: asyncio.SelectorEventLoop(
-        selectors.SelectSelector()
-    )
-)
+# asyncio.run(
+#     main(),
+#     loop_factory=lambda: asyncio.SelectorEventLoop(
+#         selectors.SelectSelector()
+#     )
+# )
 
 # a=reviewFactory.addReview(1111,11111,5,"good")
 # 
