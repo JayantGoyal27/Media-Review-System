@@ -35,7 +35,7 @@ async def fetch_reviews(media: str, k: int | None = None):
         return await cur.fetchall()
 
 class reviewFactory:
-
+    
     @staticmethod
     async def addReview(uid, mid, rating, comments):
         await InsertReview(uid, mid, rating, comments)
@@ -43,34 +43,27 @@ class reviewFactory:
     @staticmethod
     async def bulk_review(file):
         tasks = []
-
         with open(file, "r", encoding="utf-8", newline="") as f:
             reader = csv.reader(f)
-
             for row_number, row in enumerate(reader, start=1):
                 if not row:
                     continue
-
                 try:
                     uid, mid, rating, comment = row
-
                     uid = int(uid)
                     mid = int(mid)
                     rating = int(rating)
-
                     if not 0 <= rating <= 5:
                         raise ValueError("Rating must be between 0 and 5")
-
                     tasks.append(
                         reviewFactory.addReview(
                             uid, mid, rating, comment
                         )
                     )
-
                 except ValueError as e:
                     print(f"Invalid data at row {row_number}: {e}")
-
         await asyncio.gather(*tasks)
+
     # async def bulk_review(file):
     #     with open(file, "r", encoding="utf-8", newline="") as f:
     #         reader = csv.reader(f)

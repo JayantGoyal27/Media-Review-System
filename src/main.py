@@ -1,8 +1,9 @@
 from cli import parse_args
 from mediaFactory import MediaFactory
 from reviewFactory import reviewFactory
-
-def main():
+import asyncio
+import selectors 
+async def main():
     args=parse_args()
     # EXECUTE COMMAND
     if args.command == "add-media":
@@ -19,8 +20,8 @@ def main():
     elif args.command == "list-media":
         MediaFactory.medialist(args.type)
 
-    elif args.command == "list-reviews":
-        reviews = reviewFactory.topK(args.name, args.k)
+    if args.command == "list-reviews":
+        reviews = await reviewFactory.topK(args.name, args.k)
         if reviews:
             for rating, comment in reviews:
                 print(f"RATINGS: {rating} | COMMENTS: {comment}")
@@ -30,6 +31,10 @@ def main():
     elif args.command == "bulk-reviews":
         reviewFactory.bulk_review(args.file)
 
+def create_event_loop():
+    return asyncio.SelectorEventLoop(
+        selectors.SelectSelector()
+    )
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main(), loop_factory=create_event_loop)
