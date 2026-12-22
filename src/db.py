@@ -11,7 +11,7 @@ import os
 from psycopg_pool import AsyncConnectionPool
 DATABASE_URL="postgresql://postgres:Jayant.123@localhost:5432/media_review"
 pool = AsyncConnectionPool(
-    # conninfo=os.environ[],  # read from .env, don't hardcode the password
+    # conninfo=os.environ[], 
     conninfo=DATABASE_URL,
     min_size=2,
     max_size=20,

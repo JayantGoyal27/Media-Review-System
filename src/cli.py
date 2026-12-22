@@ -32,6 +32,16 @@ def create_parser():
         "add-review",
         help="Add a review"
     )
+
+    bulk_media=subparsers.add_parser(
+        "bulk-media",
+        help="Add media by file"
+    )
+
+    bulk_media.add_argument(
+        "--file",
+        required=True
+    )
     
     add_review.add_argument("--uid", type=int, required=True)
     add_review.add_argument("--mid", type=int, required=True)
@@ -53,6 +63,11 @@ def create_parser():
         "--type",
         choices=["movies", "songs", "webshows"],
         required=True
+    )
+
+    get_all_media = subparsers.add_parser(
+        "get-all-media",
+        help="get list of all media present:"
     )
     
     # LIST REVIEWS - checked

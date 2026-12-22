@@ -8,8 +8,18 @@ async def main():
     args=parse_args()
     # EXECUTE COMMAND
     async with pool:
+
         if args.command == "add-media":
             await MediaFactory.createMedia(args.name, args.type)
+
+        elif args.command == "bulk-media":
+            await MediaFactory.bulkMediaCreation(args.file)
+
+        elif args.command == "list-media":
+            await MediaFactory.medialist(args.type)
+
+        elif args.command == "get-all-media":
+            await MediaFactory.lists()
 
         elif args.command == "add-review":
             await reviewFactory.addReview(
@@ -19,8 +29,8 @@ async def main():
                 args.comment
             )
 
-        elif args.command == "list-media":
-            await MediaFactory.medialist(args.type)
+        elif args.command == "bulk-reviews":
+            await reviewFactory.bulk_review(args.file)
 
         elif args.command == "list-reviews":
             reviews = await reviewFactory.topK(args.name, args.k)
@@ -30,8 +40,6 @@ async def main():
             else:
                 print(f"No reviews found for {args.name!r}.")
 
-        elif args.command == "bulk-reviews":
-            await reviewFactory.bulk_review(args.file)
 
 def create_event_loop():
     return asyncio.SelectorEventLoop(

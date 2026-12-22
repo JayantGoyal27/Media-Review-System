@@ -23,3 +23,16 @@ python main.py bulk-reviews --file  "reviews.txt"
 python main.py bulk-reviews --file  "reviews_1.csv"
 python main.py bulk-reviews --file  "reviews_2.csv"
 python main.py bulk-reviews --file  "reviews_3.csv"
+
+$projectPath = (Get-Location).Path
+
+"suits", "saiyaara", "skyfall" | ForEach-Object {
+    Start-Job -ArgumentList $projectPath, $_ -ScriptBlock {
+        param($path, $name)
+
+        Set-Location $path
+        python main.py list-reviews --name $name
+    }
+}
+
+Get-Job | Wait-Job | Receive-Job

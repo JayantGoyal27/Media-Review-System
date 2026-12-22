@@ -1,3 +1,3 @@
-"bhaagi","movie"
-"end of the world","songs"
-"house of cards","shows"
+"doomsday","movie"
+"life is real","songs"
+"reacher","shows"
