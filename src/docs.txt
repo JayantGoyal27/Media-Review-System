@@ -1,0 +1,25 @@
+python main.py list-media --type "webshows"
+python main.py list-media --type "songs"
+python main.py list-media --type "movies"
+
+#working
+python main.py add-review --uid 1113 --mid 11121 --rating 5 --comment "wow what a masterpiece"
+python main.py add-review --uid 1113 --mid 11122 --rating 5 --comment "wow what a masterpiece"
+python main.py add-review --uid 1113 --mid 11123 --rating 5 --comment "wow what a masterpiece"
+python main.py add-review --uid 1113 --mid 11124 --rating 5 --comment "wow what a masterpiece"
+
+#working
+python main.py add-media --type "songs" --name "fairtale"
+python main.py add-media --type "movie" --name "avengers"
+python main.py add-media --type "shows" --name "house of cards"
+
+#working
+python main.py list-reviews --name suits
+python main.py list-reviews --name saiyaara
+python main.py list-reviews --name skyfall
+
+#working
+python main.py bulk-reviews --file  "reviews.txt"
+python main.py bulk-reviews --file  "reviews_1.csv"
+python main.py bulk-reviews --file  "reviews_2.csv"
+python main.py bulk-reviews --file  "reviews_3.csv"

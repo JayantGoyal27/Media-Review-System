@@ -1,25 +1,31 @@
-from db import connection as conn
+# from db import connection as conn
+from db import pool
 import psycopg
+import asyncio
+import csv
+import selectors
 
-def setMedia(name,genre):
+async def setMedia(name,genre):
     try:
-        with conn.cursor() as cur:
-            cur.execute("INSERT INTO media(name,genre) values (%s,%s)",(name,genre))
+        async with pool.connection() as conn:
+            cur= await conn.execute("INSERT INTO media(name,genre) values (%s,%s) RETURNING id",(name,genre))
+            media_id = (await cur.fetchone())[0]
+            print(media_id)
     except psycopg.errors.UniqueViolation as e:
         print("media already contain this value")
-    finally:
-        conn.commit()
 
-def deleteMedia(name,genre):
-    with conn.cursor() as cur:
-        cur.execute("DELETE FROM media WHERE name=%s AND genre=%s",(name.lower(),genre.lower()))
-    conn.commit()
 
-def fetchmedia(genre):
-    with conn.cursor() as cur:
+async def deleteMedia(name,genre):
+    async with pool.connection() as conn:
+        cur= await conn.execute("DELETE FROM media WHERE name=%s AND genre=%s RETURNING id",(name.lower(),genre.lower()))
+        media_id=(await cur.fetchone())[0]
+        print(media_id)
+
+async def fetchmedia(genre):
+    async with pool.connection() as conn:
         print(f"{genre.upper()}:")
-        cur.execute(t"SELECT * FROM {genre:i}")
-        media=cur.fetchall()
+        cur = await conn.execute(t"SELECT * FROM {genre:i}")
+        media=await cur.fetchall()
         for mid, name, rating in media:
             if rating is not None:
                 print(f"ID: {mid} | Name: {name} | Rating: {rating:.2f}")
@@ -27,34 +33,67 @@ def fetchmedia(genre):
                 print(f"ID: {mid} | Name: {name} | Rating: {rating}")
     
 class MediaFactory:
-    
 
     @staticmethod
-    def createMedia(name, genre):
+    async def createMedia(name, genre):
         try:
-            return setMedia(name.lower(),genre.lower())
+            return await setMedia(name.lower(),genre.lower())
         except KeyError:
             raise ValueError(f"YOU HAVE INPUTED A WRONG TYPE: {genre}")
         
+    @staticmethod
+    async def bulkMediaCreation(file):
+        task=[]
+        with open(file,"r") as f:
+            reader=csv.reader(f)
+            for rowNumber,row in enumerate(reader,start=1):
+                if not row:
+                    continue
+                try:
+                    name,genre=row
+                    task.append(
+                        MediaFactory.createMedia(name,genre)
+                    )
+                except ValueError as e:
+                    raise ValueError("this is a value error")
+
+        await asyncio.gather(*task)
 
     @staticmethod
-    def deleteMedia(name, genre):
+    async def deleteMedia(name, genre):
         try:
-            return deleteMedia(name,genre)
+            return await deleteMedia(name,genre)
         except KeyError:
             raise ValueError(f"YOU HAVE INPUTED A WRONG TYPE: {type}")
 
     @staticmethod
-    def lists():
+    async def lists():
         medias=["movies","songs","webshows"]
         for media in medias:
-            fetchmedia(media)
+            await fetchmedia(media)
 
     @staticmethod
-    def medialist(genre):
-        fetchmedia(genre)
-    
-        
+    async def medialist(genre):
+        await fetchmedia(genre)
+
+# async def main():
+#     async with pool:
+
+#         # await MediaFactory.bulkMediaCreation("media.txt")
+#         # await MediaFactory.deleteMedia("bhaagi","movie")
+#         # await MediaFactory.deleteMedia("end of the world","songs")
+#         # await MediaFactory.deleteMedia("house of cards","shows")
+#         # await MediaFactory.lists()
+#         await MediaFactory.medialist("songs")
+
+# asyncio.run(
+#     main(),
+#     loop_factory=lambda: asyncio.SelectorEventLoop(
+#         selectors.SelectSelector()
+#     )
+# )
+
+
 # media = MediaFactory.createMedia("saiyaara", "movie")
 # delmedia=MediaFactory.deleteMedia("saiyaara","movie")
 # MediaFactory.lists()
