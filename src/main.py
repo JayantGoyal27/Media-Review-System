@@ -2,6 +2,7 @@ from cli import parse_args
 from db import pool
 from mediaFactory import MediaFactory
 from reviewFactory import reviewFactory
+from recommendation import show_recommendations
 from customlogging import logger
 import asyncio
 import selectors 
@@ -43,6 +44,16 @@ async def main():
         elif args.command == "list-reviews":
             logger.info("FETCHING REVIEWS")
             await reviewFactory.topK(args.name, args.k)
+
+        elif args.command == "recommend":
+            if args.top < 1:
+                parser.error("--top must be a positive integer")
+
+            async with pool:
+                await show_recommendations(
+                    userid=args.user,
+                    k=args.top
+                )
             
 
     logger.info("CONNECTION ENDED")

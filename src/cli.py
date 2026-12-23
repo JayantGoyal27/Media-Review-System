@@ -92,7 +92,24 @@ def create_parser():
     )
     
     bulk_reviews.add_argument("--file", required=True)
+    recommend_parser = subparsers.add_parser(
+    "recommend",
+    help="Recommend media based on user genre preferences"
+)
 
+    recommend_parser.add_argument(
+        "--user",
+        type=int,
+        required=True,
+        help="User ID"
+    )
+
+    recommend_parser.add_argument(
+        "--top",
+        type=int,
+        default=10,
+        help="Number of recommendations"
+)
     return parser
 
 

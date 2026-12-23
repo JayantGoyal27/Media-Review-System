@@ -6,28 +6,37 @@ import csv
 import selectors
 from customlogging import logger
 
-async def avialablityCheck(name,type):
+async def setMedia(name, media_type, genre):
+
     async with pool.connection() as conn:
-        cur =await conn.execute(t"SELECT id FROM media WHERE name={name} AND type={type}")
-        return (await cur.fetchall())[0]
-        
-        
-async def setMedia(name,type,genre):
-    id =await avialablityCheck(name,type)
-    if id is not None:
-        print(f"THIS MEDIA IS ALREADY IN THE DATABASE : ID : {id[0]}")
-    else:
-        try:
-            async with pool.connection() as conn:
-                cur= await conn.execute("INSERT INTO media(name,type,genre) values (%s,%s,%s) RETURNING id",(name,type,genre))
-                media_id = (await cur.fetchone())[0]
-                print(media_id)
-            logger.info(f"MEDIA CREATED | id={media_id} | name={name} | genre={genre}")
-        except psycopg.errors.UniqueViolation:
-            logger.warning(f"MEDIA ALREADY EXISTS | name={name} | genre={genre}")
-            print("media already contain this value")
 
+        cur = await conn.execute(
+            """
+            INSERT INTO media (name, type, genre)
+            VALUES (%s, %s, %s)
+            ON CONFLICT (name, type) DO NOTHING
+            RETURNING id
+            """,
+            (name, media_type, genre)
+        )
 
+        result = await cur.fetchone()
+
+    if result is None:
+        logger.warning(
+            f"MEDIA ALREADY EXISTS | name={name} | type={media_type}"
+        )
+        print("MEDIA ALREADY EXISTS")
+        return
+
+    media_id = result[0]
+
+    logger.info(
+        f"MEDIA CREATED | id={media_id} | "
+        f"name={name} | type={media_type} | genre={genre}"
+    )
+
+    print(f"MEDIA CREATED : ID : {media_id}")
 
 async def deleteMedia(name,type,genre):
     async with pool.connection() as conn:
