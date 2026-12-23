@@ -4,6 +4,7 @@ import asyncio
 import csv
 import selectors
 import random
+from customlogging import logger
 async def InsertReview(uid,mid,rating,comments):
     
     async with pool.connection() as conn:
@@ -12,6 +13,7 @@ async def InsertReview(uid,mid,rating,comments):
             t"INSERT INTO reviews (userid,mediaid,ratings,comments) VALUES ({uid},{mid},{rating},{comments})"
         )
         print(f"inserted {comments}")
+        logger.info(f"REVIEW ADDED | uid={uid} | mid={mid} | rating={rating}")
         
 # async def randomtime():
 #     t=random.uniform(0,3)
@@ -28,11 +30,15 @@ async def fetch_reviews(media: str, k: int | None = None):
         LIMIT %s
     """
     if k is not None and k < 0:
+        logger.error(f"INVALID k={k} FOR {media}")
         raise ValueError("k must be non-negative")
     
     async with pool.connection() as conn:
         cur = await conn.execute(query, (media, k))
         results= await cur.fetchall()
+        logger.info(f"FETCHED {len(results)} REVIEWS FOR {media} (k={k})")
+        if not results:
+            logger.warning(f"NO REVIEWS FOUND FOR {media}")
         for name,rating, comment in results:
             print(f"NAME: {name} | Rating: {rating} | Comment: {comment}")
         # for rating, comment in results:
@@ -65,7 +71,9 @@ class reviewFactory:
                         )
                     )
                 except ValueError as e:
+                    logger.warning(f"INVALID ROW {row_number} IN {file}: {e}")
                     print(f"Invalid data at row {row_number}: {e}")
+        logger.info(f"BULK REVIEWS: {len(tasks)} VALID ENTRIES QUEUED FROM {file}")
         await asyncio.gather(*tasks)
 
     # async def bulk_review(file):

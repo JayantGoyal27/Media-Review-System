@@ -3,15 +3,19 @@ python main.py list-media --type "songs"
 python main.py list-media --type "movies"
 
 #working
-python main.py add-review --uid 1113 --mid 11121 --rating 5 --comment "wow what a masterpiece"
+python main.py add-review --uid 1113 --mid 11213 --rating 5 --comment "wow what a masterpiece"
 python main.py add-review --uid 1113 --mid 11122 --rating 5 --comment "wow what a masterpiece"
 python main.py add-review --uid 1113 --mid 11123 --rating 5 --comment "wow what a masterpiece"
 python main.py add-review --uid 1113 --mid 11124 --rating 5 --comment "wow what a masterpiece"
 
 #working
-python main.py add-media --type "songs" --name "fairtale"
-python main.py add-media --type "movie" --name "avengers"
-python main.py add-media --type "shows" --name "house of cards"
+python main.py add-media --type "song" --name "fairytale" --genre "pop"
+
+#working
+python main.py bulk-media --file media.txt
+
+#working
+python main.py get-all-media
 
 #working
 python main.py list-reviews --name suits
@@ -23,3 +27,16 @@ python main.py bulk-reviews --file  "reviews.txt"
 python main.py bulk-reviews --file  "reviews_1.csv"
 python main.py bulk-reviews --file  "reviews_2.csv"
 python main.py bulk-reviews --file  "reviews_3.csv"
+
+$projectPath = (Get-Location).Path
+
+"suits", "saiyaara", "skyfall" | ForEach-Object {
+    Start-Job -ArgumentList $projectPath, $_ -ScriptBlock {
+        param($path, $name)
+
+        Set-Location $path
+        python main.py list-reviews --name $name
+    }
+}
+
+Get-Job | Wait-Job | Receive-Job

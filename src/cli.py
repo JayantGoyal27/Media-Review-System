@@ -18,12 +18,27 @@ def create_parser():
     
     add_media.add_argument(
         "--type",
-        choices=["movie", "songs", "shows"],
+        choices=["movie", "song", "show"],
         required=True
     )
     
     add_media.add_argument(
         "--name",
+        required=True
+    )
+
+    add_media.add_argument(
+        "--genre",
+        required=True
+    )
+    
+    bulk_media=subparsers.add_parser(
+        "bulk-media",
+        help="Add media by file"
+    )
+
+    bulk_media.add_argument(
+        "--file",
         required=True
     )
     
@@ -32,6 +47,7 @@ def create_parser():
         "add-review",
         help="Add a review"
     )
+
     
     add_review.add_argument("--uid", type=int, required=True)
     add_review.add_argument("--mid", type=int, required=True)
@@ -54,6 +70,11 @@ def create_parser():
         choices=["movies", "songs", "webshows"],
         required=True
     )
+
+    get_all_media = subparsers.add_parser(
+        "get-all-media",
+        help="get list of all media present:"
+    )
     
     # LIST REVIEWS - checked
     list_reviews = subparsers.add_parser(
@@ -71,7 +92,24 @@ def create_parser():
     )
     
     bulk_reviews.add_argument("--file", required=True)
+    recommend_parser = subparsers.add_parser(
+    "recommend",
+    help="Recommend media based on user genre preferences"
+)
 
+    recommend_parser.add_argument(
+        "--user",
+        type=int,
+        required=True,
+        help="User ID"
+    )
+
+    recommend_parser.add_argument(
+        "--top",
+        type=int,
+        default=10,
+        help="Number of recommendations"
+)
     return parser
 
 
