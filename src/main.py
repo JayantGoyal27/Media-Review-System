@@ -4,6 +4,7 @@ from mediaFactory import MediaFactory
 from reviewFactory import reviewFactory
 from recommendation import show_recommendations
 from customlogging import logger
+import threading_reviews
 import asyncio
 import selectors 
 async def main():
@@ -37,9 +38,16 @@ async def main():
                 args.comment
             )
 
+        # elif args.command == "bulk-reviews":
+        #     logger.info(f"ADDING EVERY ENTRY IN :{args.file}")
+        #     await reviewFactory.bulk_review(args.file)
         elif args.command == "bulk-reviews":
-            logger.info(f"ADDING EVERY ENTRY IN :{args.file}")
-            await reviewFactory.bulk_review(args.file)
+            # await asyncio.to_thread(
+            #     threading_reviews.submit_reviews_threaded,
+            #     args.file,
+            #     args.workers
+            # )
+            threading_reviews.submit_reviews_threaded(args.file,args.workers)
 
         elif args.command == "list-reviews":
             logger.info("FETCHING REVIEWS")

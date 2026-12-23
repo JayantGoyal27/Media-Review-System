@@ -8,6 +8,8 @@
 
 #FOR ASYNCRONOUS APPROACH:
 import os
+import asyncio
+import selectors
 from psycopg_pool import AsyncConnectionPool
 DATABASE_URL="postgresql://postgres:Jayant.123@localhost:5432/media_review"
 pool = AsyncConnectionPool(
@@ -17,7 +19,17 @@ pool = AsyncConnectionPool(
     max_size=20,
     open=False,
 )
-
+def create_pool():
+    return AsyncConnectionPool(
+        conninfo=DATABASE_URL,
+        min_size=1,
+        max_size=2,
+        open=False
+    )
+def create_event_loop():
+    return asyncio.SelectorEventLoop(
+        selectors.SelectSelector()
+    )
 # FOR ACHIEVING ASYNCRONOUS EXECUTION FOR SQL ALCEMY
 # from sqlalchemy import create_engine
 
