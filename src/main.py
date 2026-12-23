@@ -2,26 +2,33 @@ from cli import parse_args
 from db import pool
 from mediaFactory import MediaFactory
 from reviewFactory import reviewFactory
+from customlogging import logger
 import asyncio
 import selectors 
 async def main():
     args=parse_args()
     # EXECUTE COMMAND
+    
     async with pool:
-
+        logger.info("CONNECTION STABLISHED")
         if args.command == "add-media":
+            logger.info(f"ADDING {args.name} : {args.type} : {args.genre}")
             await MediaFactory.createMedia(args.name, args.type, args.genre)
 
         elif args.command == "bulk-media":
+            logger.info(f"ADDING EVERY ENTRY IN :{args.file}")
             await MediaFactory.bulkMediaCreation(args.file)
 
         elif args.command == "list-media":
+            logger.info(f"FETCHING LIST OF {args.type}")
             await MediaFactory.medialist(args.type)
 
         elif args.command == "get-all-media":
+            logger.info("FETCHING ALL THE MEDIA")
             await MediaFactory.lists()
 
         elif args.command == "add-review":
+            logger.info("ADDING REVIEWS")
             await reviewFactory.addReview(
                 args.uid,
                 args.mid,
@@ -30,11 +37,16 @@ async def main():
             )
 
         elif args.command == "bulk-reviews":
+            logger.info(f"ADDING EVERY ENTRY IN :{args.file}")
             await reviewFactory.bulk_review(args.file)
 
         elif args.command == "list-reviews":
+            logger.info("FETCHING REVIEWS")
             await reviewFactory.topK(args.name, args.k)
             
+
+    logger.info("CONNECTION ENDED")
+
 
 
 def create_event_loop():
@@ -43,4 +55,9 @@ def create_event_loop():
     )
 
 if __name__ == "__main__":
-    asyncio.run(main(), loop_factory=create_event_loop)
+    logger.info("STARTING THE MAIN FUNCTION")
+    try:
+        asyncio.run(main(), loop_factory=create_event_loop)
+    except Exception:
+        logger.exception("COMMAND FAILED")
+        raise
