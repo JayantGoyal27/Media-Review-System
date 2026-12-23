@@ -5,41 +5,46 @@ import asyncio
 import csv
 import selectors
 
-async def setMedia(name,genre):
-    try:
+async def avialablityCheck(name,type):
+    async with pool.connection() as conn:
+        cur =await conn.execute(t"SELECT id FROM media WHERE name={name} AND type={type}")
+        return (await cur.fetchall())[0]
+        
+        
+async def setMedia(name,type,genre):
+    id =await avialablityCheck(name,type)
+    if id is not None:
+        print(f"THIS MEDIA IS ALREADY IN THE DATABASE : ID : {id[0]}")
+    else:
         async with pool.connection() as conn:
-            cur= await conn.execute("INSERT INTO media(name,genre) values (%s,%s) RETURNING id",(name,genre))
+            cur= await conn.execute("INSERT INTO media(name,type,genre) values (%s,%s,%s) RETURNING id",(name,type,genre))
             media_id = (await cur.fetchone())[0]
             print(media_id)
-    except psycopg.errors.UniqueViolation as e:
-        print("media already contain this value")
+    
 
 
-async def deleteMedia(name,genre):
+async def deleteMedia(name,type,genre):
     async with pool.connection() as conn:
-        cur= await conn.execute("DELETE FROM media WHERE name=%s AND genre=%s RETURNING id",(name.lower(),genre.lower()))
+        cur= await conn.execute("DELETE FROM media WHERE name=%s AND type=%s AND genre=%s RETURNING id",(name.lower(),type.lower(),genre.lower()))
         media_id=(await cur.fetchone())[0]
         print(media_id)
 
-async def fetchmedia(genre):
+async def fetchmedia(type):
     async with pool.connection() as conn:
-        print(f"{genre.upper()}:")
-        cur = await conn.execute(t"SELECT * FROM {genre:i}")
+        print(f"{type.upper()}:")
+        cur = await conn.execute(t"SELECT * FROM {type:i}")
         media=await cur.fetchall()
-        for mid, name, rating in media:
+        for mid, name, rating, genre in media:
             if rating is not None:
-                print(f"ID: {mid} | Name: {name} | Rating: {rating:.2f}")
+                print(f"ID: {mid} | Name: {name} | Rating: {rating:.2f} | Genre: {genre}")
             else:
-                print(f"ID: {mid} | Name: {name} | Rating: {rating}")
+                print(f"ID: {mid} | Name: {name} | Rating: {rating } | Genre: {genre}")
     
 class MediaFactory:
 
     @staticmethod
-    async def createMedia(name, genre):
-        try:
-            return await setMedia(name.lower(),genre.lower())
-        except KeyError:
-            raise ValueError(f"YOU HAVE INPUTED A WRONG TYPE: {genre}")
+    async def createMedia(name, type, genre):
+        return await setMedia(name.lower(),type.lower(),genre.lower())
         
     @staticmethod
     async def bulkMediaCreation(file):
@@ -50,9 +55,9 @@ class MediaFactory:
                 if not row:
                     continue
                 try:
-                    name,genre=row
+                    name,type,genre=row
                     task.append(
-                        MediaFactory.createMedia(name,genre)
+                        MediaFactory.createMedia(name,type,genre)
                     )
                 except ValueError as e:
                     raise ValueError("this is a value error")
@@ -60,9 +65,9 @@ class MediaFactory:
         await asyncio.gather(*task)
 
     @staticmethod
-    async def deleteMedia(name, genre):
+    async def deleteMedia(name, type,genre):
         try:
-            return await deleteMedia(name,genre)
+            return await deleteMedia(name,type,genre)
         except KeyError:
             raise ValueError(f"YOU HAVE INPUTED A WRONG TYPE: {type}")
 
@@ -73,8 +78,8 @@ class MediaFactory:
             await fetchmedia(media)
 
     @staticmethod
-    async def medialist(genre):
-        await fetchmedia(genre)
+    async def medialist(type):
+        await fetchmedia(type)
 
 # async def main():
 #     async with pool:

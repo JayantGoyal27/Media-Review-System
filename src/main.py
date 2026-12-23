@@ -10,7 +10,7 @@ async def main():
     async with pool:
 
         if args.command == "add-media":
-            await MediaFactory.createMedia(args.name, args.type)
+            await MediaFactory.createMedia(args.name, args.type, args.genre)
 
         elif args.command == "bulk-media":
             await MediaFactory.bulkMediaCreation(args.file)
@@ -33,12 +33,8 @@ async def main():
             await reviewFactory.bulk_review(args.file)
 
         elif args.command == "list-reviews":
-            reviews = await reviewFactory.topK(args.name, args.k)
-            if reviews:
-                for rating, comment in reviews:
-                    print(f"RATINGS: {rating} | COMMENTS: {comment}")
-            else:
-                print(f"No reviews found for {args.name!r}.")
+            await reviewFactory.topK(args.name, args.k)
+            
 
 
 def create_event_loop():
