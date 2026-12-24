@@ -5,6 +5,10 @@ import csv
 import selectors
 import random
 from customlogging import logger
+import json
+from redis_cache import redis_client, CACHE_TTL
+import redis.exceptions
+
 async def InsertReview(uid,mid,rating,comments):
     
     async with pool.connection() as conn:
@@ -21,28 +25,61 @@ async def InsertReview(uid,mid,rating,comments):
 #     await asyncio.sleep(t)
 
 async def fetch_reviews(media: str, k: int | None = None):
-    query = """
-        SELECT m.name,r.ratings, r.comments
-        FROM reviews r
-        JOIN media m ON m.id = r.mediaid
-        WHERE m.name = %s
-        ORDER BY r.ratings DESC
-        LIMIT %s
-    """
+
+    # STEP 1: Validate input
     if k is not None and k < 0:
         logger.error(f"INVALID k={k} FOR {media}")
         raise ValueError("k must be non-negative")
-    
-    async with pool.connection() as conn:
-        cur = await conn.execute(query, (media, k))
-        results= await cur.fetchall()
-        logger.info(f"FETCHED {len(results)} REVIEWS FOR {media} (k={k})")
-        if not results:
-            logger.warning(f"NO REVIEWS FOUND FOR {media}")
-        for name,rating, comment in results:
-            print(f"NAME: {name} | Rating: {rating} | Comment: {comment}")
-        # for rating, comment in results:
-        #     print(f"Rating: {rating} | Comment: {comment}")
+
+    cache_key = f"reviews:{media.lower()}:{k}"
+
+    results = None
+    try:
+        cached_data = await redis_client.get(cache_key)
+        if cached_data is not None:
+            logger.info(f"CACHE HIT FOR {media}")
+            print("CACHE HIT: Fetching from Redis")
+            results = json.loads(cached_data)
+    except redis.exceptions.RedisError as e:
+        logger.warning(f"REDIS ERROR: {e}")
+
+
+
+    if results is None:
+        print("CACHE MISS: Fetching from PostgreSQL")
+        query = """
+            SELECT m.name, r.ratings, r.comments
+            FROM reviews r
+            JOIN media m ON m.id = r.mediaid
+            WHERE m.name = %s
+            ORDER BY r.ratings DESC
+            LIMIT %s
+        """
+        async with pool.connection() as conn:
+            cur = await conn.execute(query, (media, k))
+            results = await cur.fetchall()
+            logger.info(
+                f"FETCHED {len(results)} REVIEWS FOR {media} (k={k})"
+            )
+        try:
+            await redis_client.set(
+                cache_key,
+                json.dumps(results),
+                ex=CACHE_TTL
+            )
+            logger.info(f"CACHED REVIEWS FOR {media}")
+        except redis.exceptions.RedisError as e:
+            logger.warning(f"REDIS CACHE WRITE FAILED: {e}")
+
+    if not results:
+        logger.warning(f"NO REVIEWS FOUND FOR {media}")
+        print(f"No reviews found for {media}")
+        return
+
+    for name, rating, comment in results:
+        print(
+            f"NAME: {name} | Rating: {rating} | Comment: {comment}"
+        )
 
 class reviewFactory:
 
