@@ -93,15 +93,16 @@ def create_parser():
     
     
     bulk_reviews.add_argument("--file", required=True)
-    recommend_parser = subparsers.add_parser(
-        "recommend",
-        help="Recommend media based on user genre preferences"
-    )
     bulk_reviews.add_argument(
         "--workers",
         type=int,
         default=4,
         help="Number of concurrent review workers"
+    )
+    
+    recommend_parser = subparsers.add_parser(
+        "recommend",
+        help="Recommend media based on user genre preferences"
     )
     recommend_parser.add_argument(
         "--user",

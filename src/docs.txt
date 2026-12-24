@@ -27,6 +27,8 @@ python main.py bulk-reviews --file  "reviews.txt"
 python main.py bulk-reviews --file  "reviews_1.csv"
 python main.py bulk-reviews --file  "reviews_2.csv"
 python main.py bulk-reviews --file  "reviews_3.csv"
+python main.py bulk-reviews --file "reviews_3.csv" --workers 4
+
 
 $projectPath = (Get-Location).Path
 

@@ -42,20 +42,19 @@ async def main():
         #     logger.info(f"ADDING EVERY ENTRY IN :{args.file}")
         #     await reviewFactory.bulk_review(args.file)
         elif args.command == "bulk-reviews":
-            # await asyncio.to_thread(
-            #     threading_reviews.submit_reviews_threaded,
-            #     args.file,
-            #     args.workers
-            # )
-            threading_reviews.submit_reviews_threaded(args.file,args.workers)
+
+            await reviewFactory.bulk_review(
+                args.file,
+                workers=args.workers
+            )
 
         elif args.command == "list-reviews":
             logger.info("FETCHING REVIEWS")
-            await reviewFactory.topK(args.name, args.k)
+            await reviewFactory.fetch_reviews(args.name, args.k)
 
         elif args.command == "recommend":
             if args.top < 1:
-                parser.error("--top must be a positive integer")
+                logger.error("--top must be a positive integer")
 
             async with pool:
                 await show_recommendations(

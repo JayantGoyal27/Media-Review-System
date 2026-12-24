@@ -1,24 +1,16 @@
 import asyncio
 import csv
-import logging
 import threading
-
 from concurrent.futures import ThreadPoolExecutor
-
+from customlogging import logger
 from db import create_pool, create_event_loop
-
-logger = logging.getLogger(__name__)
+from review_repository import insert_review
 
 
 def read_reviews(file_path):
     reviews = []
 
-    with open(
-        file_path,
-        "r",
-        encoding="utf-8",
-        newline=""
-    ) as file:
+    with open(file_path,"r",encoding="utf-8",newline="") as file:
 
         reader = csv.reader(file)
 
@@ -28,20 +20,23 @@ def read_reviews(file_path):
                 continue
 
             if len(row) != 4:
-                raise ValueError(
-                    f"Invalid CSV format at row {row_number}"
-                )
+                logger.error(f"Invalid CSV format at row {row_number}")
+                continue
 
-            userid, mediaid, rating, comment = row
+            try:
+                userid, mediaid, rating, comment = row
 
-            userid = int(userid)
-            mediaid = int(mediaid)
-            rating = int(rating)
+                userid = int(userid)
+                mediaid = int(mediaid)
+                rating = int(rating)
 
-            if not 0 <= rating <= 5:
-                raise ValueError(
-                    f"Invalid rating at row {row_number}"
-                )
+                if not 0 <= rating <= 5:
+                    raise ValueError(
+                        "Rating must be between 0 and 5"
+                    )
+
+            except ValueError as e:
+                logger.warning(f"INVALID CSV ROW {row_number} | error={e}")
 
             reviews.append(
                 (userid, mediaid, rating, comment)
@@ -51,7 +46,6 @@ def read_reviews(file_path):
 
 
 def create_batches(reviews, workers):
-
     return [
         reviews[i::workers]
         for i in range(workers)
@@ -60,41 +54,31 @@ def create_batches(reviews, workers):
 
 
 async def process_review_batch(reviews):
+    affected_media = set()
 
     worker_pool = create_pool()
 
     async with worker_pool:
 
-        for userid, mediaid, rating, comment in reviews:
+        async with worker_pool.connection() as conn:
 
-            async with worker_pool.connection() as conn:
+            for userid, mediaid, rating, comment in reviews:
 
-                await conn.execute(
-                    """
-                    INSERT INTO reviews
-                    (userid, mediaid, ratings, comments)
-                    VALUES (%s, %s, %s, %s)
-                    """,
-                    (userid, mediaid, rating, comment)
-                )
+                media_name = await insert_review(conn, userid, mediaid, rating, comment)
+                affected_media.add(media_name)
+                logger.info(f"REVIEW PROCESSED | user={userid} | media={mediaid} | thread={threading.current_thread().name}")
 
-            logger.info(
-                f"REVIEW INSERTED | "
-                f"user={userid} | media={mediaid} | "
-                f"thread={threading.current_thread().name}"
-            )
+    return affected_media
 
 
 def worker(reviews):
-
-    asyncio.run(
+    return asyncio.run(
         process_review_batch(reviews),
         loop_factory=create_event_loop
     )
 
 
 def submit_reviews_threaded(file_path, workers=4):
-
     if workers < 1:
         raise ValueError("workers must be at least 1")
 
@@ -102,30 +86,20 @@ def submit_reviews_threaded(file_path, workers=4):
 
     if not reviews:
         logger.info("NO REVIEWS FOUND IN CSV")
-        return
+        return 0, set()
 
     batches = create_batches(reviews, workers)
 
-    logger.info(
-        f"STARTING THREADED IMPORT | "
-        f"reviews={len(reviews)} | workers={workers}"
-    )
+    logger.info(f"STARTING THREADED IMPORT | reviews={len(reviews)} | workers={len(batches)}")
+
+    affected_media = set()
 
     with ThreadPoolExecutor(max_workers=workers) as executor:
+        results = executor.map(worker,batches)
 
-        list(
-            executor.map(
-                worker,
-                batches
-            )
-        )
+        for media_names in results:
+            affected_media.update(media_names)
 
-    logger.info(
-        f"THREADED IMPORT COMPLETED | "
-        f"reviews={len(reviews)}"
-    )
+    logger.info(f"THREADED DATABASE IMPORT COMPLETED | reviews={len(reviews)}")
 
-    print(
-        f"Successfully processed {len(reviews)} reviews "
-        f"using {workers} workers"
-    )
+    return len(reviews), affected_media
