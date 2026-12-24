@@ -6,18 +6,25 @@ import selectors
 import random
 from customlogging import logger
 import json
-from redis_cache import redis_client, CACHE_TTL
+from redis_cache import redis_client, CACHE_TTL, invalidate_reviews_cache
 import redis.exceptions
 
 async def InsertReview(uid,mid,rating,comments):
     
     async with pool.connection() as conn:
         # await randomtime()
+        cur = await conn.execute(t"SELECT name FROM media WHERE id={mid}")
+        media=await cur.fetchone()
+        if media is None:
+            raise ValueError(f"MEDIA ID DOESNOT EXIST {mid}")
+        media_name=media[0]
+
         await conn.execute(
             t"INSERT INTO reviews (userid,mediaid,ratings,comments) VALUES ({uid},{mid},{rating},{comments})"
         )
         print(f"inserted {comments}")
         logger.info(f"REVIEW ADDED | uid={uid} | mid={mid} | rating={rating}")
+    await invalidate_reviews_cache(media_name)
         
 # async def randomtime():
 #     t=random.uniform(0,3)
