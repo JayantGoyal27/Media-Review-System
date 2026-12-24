@@ -1,21 +1,33 @@
 import argparse
-
 def create_parser():
+
     parser = argparse.ArgumentParser(
         description="Media Review System CLI"
     )
-    
+
     subparsers = parser.add_subparsers(
         dest="command",
         required=True
     )
-    
-    # ADD MEDIA - checked 
+
+    # LOGIN
+    subparsers.add_parser(
+        "login",
+        help="Login to Media Review System"
+    )
+
+    # LOGOUT
+    subparsers.add_parser(
+        "logout",
+        help="Logout from Media Review System"
+    )
+
+    # ADD MEDIA
     add_media = subparsers.add_parser(
         "add-media",
         help="Add new media"
     )
-    
+
     add_media.add_argument(
         "--type",
         choices=["movie", "song", "show"],
@@ -48,8 +60,6 @@ def create_parser():
         help="Add a review"
     )
 
-    
-    add_review.add_argument("--uid", type=int, required=True)
     add_review.add_argument("--mid", type=int, required=True)
     add_review.add_argument(
         "--rating",

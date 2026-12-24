@@ -7,10 +7,16 @@ from db import create_pool, create_event_loop
 from review_repository import insert_review
 
 
-def read_reviews(file_path):
+def read_reviews(file_path, userid):
+
     reviews = []
 
-    with open(file_path,"r",encoding="utf-8",newline="") as file:
+    with open(
+        file_path,
+        "r",
+        encoding="utf-8",
+        newline=""
+    ) as file:
 
         reader = csv.reader(file)
 
@@ -19,14 +25,15 @@ def read_reviews(file_path):
             if not row:
                 continue
 
-            if len(row) != 4:
-                logger.error(f"Invalid CSV format at row {row_number}")
+            if len(row) != 3:
+                logger.error(
+                    f"INVALID CSV FORMAT AT ROW {row_number}"
+                )
                 continue
 
             try:
-                userid, mediaid, rating, comment = row
+                mediaid, rating, comment = row
 
-                userid = int(userid)
                 mediaid = int(mediaid)
                 rating = int(rating)
 
@@ -36,7 +43,12 @@ def read_reviews(file_path):
                     )
 
             except ValueError as e:
-                logger.warning(f"INVALID CSV ROW {row_number} | error={e}")
+
+                logger.warning(
+                    f"INVALID CSV ROW {row_number} | error={e}"
+                )
+
+                continue
 
             reviews.append(
                 (userid, mediaid, rating, comment)
@@ -78,11 +90,11 @@ def worker(reviews):
     )
 
 
-def submit_reviews_threaded(file_path, workers=4):
+def submit_reviews_threaded(file_path,userid, workers=4):
     if workers < 1:
         raise ValueError("workers must be at least 1")
 
-    reviews = read_reviews(file_path)
+    reviews = read_reviews(file_path,userid)
 
     if not reviews:
         logger.info("NO REVIEWS FOUND IN CSV")

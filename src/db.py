@@ -22,7 +22,6 @@ pool = AsyncConnectionPool(
     open=False
 )
 
-
 def create_pool():
 
     return AsyncConnectionPool(

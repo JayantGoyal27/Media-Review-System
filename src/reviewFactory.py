@@ -46,27 +46,24 @@ class reviewFactory:
 
 
     @staticmethod
-    async def bulk_review(file, workers=4):
-        """
-        Import reviews using multiple threads.
-
-        Redis invalidation runs on the main event loop.
-        """
+    async def bulk_review(file, user_id, workers=4):
 
         logger.info(
             f"STARTING BULK REVIEW | "
-            f"file={file} | workers={workers}"
+            f"file={file} | workers={workers} | user={user_id}"
         )
 
-        # Execute the blocking threaded importer
-        # without blocking the main event loop.
-        count, affected_media = await asyncio.to_thread(submit_reviews_threaded,file,workers)
+        count, affected_media = await asyncio.to_thread(
+            submit_reviews_threaded,
+            file,
+            user_id,
+            workers
+        )
 
         if count == 0:
-            print("No reviews found in CSV")
+            print("No valid reviews found in CSV")
             return
 
-        # Invalidate each affected media cache once.
         for media_name in affected_media:
 
             await invalidate_reviews_cache(media_name)
@@ -77,13 +74,14 @@ class reviewFactory:
 
         logger.info(
             f"BULK REVIEW COMPLETED | "
+            f"user={user_id} | "
             f"reviews={count} | "
             f"affected_media={len(affected_media)}"
         )
 
         print(
             f"Successfully processed {count} reviews "
-            f"using {workers} workers"
+            f"for user {user_id} using {workers} workers"
         )
 
 
