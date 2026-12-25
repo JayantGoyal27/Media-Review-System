@@ -52,9 +52,9 @@ async def fetchmedia(type):
         media=await cur.fetchall()
         for mid, name, rating, genre in media:
             if rating is not None:
-                print(f"ID: {mid} | Name: {name} | Rating: {rating:.2f} | Genre: {genre}")
+                print(f"ID: {mid} | Name: {name:<20} | Rating: {rating:.2f} | Genre: {genre}")
             else:
-                print(f"ID: {mid} | Name: {name} | Rating: {rating } | Genre: {genre}")
+                print(f"ID: {mid} | Name: {name:<20} | Rating: {rating } | Genre: {genre}")
         logger.info(f"FETCHED {len(media)} ENTRIES FROM {genre}")
     
 class MediaFactory:
