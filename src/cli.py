@@ -126,7 +126,49 @@ def create_parser():
         type=int,
         default=10,
         help="Number of recommendations"
-)
+
+    )
+
+    favorite_parser=subparsers.add_parser(
+        "favorite",
+        help="list your favorite list"
+    )
+    
+
+    addFavorite_parser= subparsers.add_parser(
+        "addfavorite",
+        help="To add media in your favorite"
+    )
+
+    addFavorite_parser.add_argument(
+        "--mid",
+        type=int,
+        required=True,
+        help="add a mediaid"
+    )
+    removeFavorite_parser= subparsers.add_parser(
+        "removeFavorite",
+        help="To remove media in your favorite"
+    )
+    
+    removeFavorite_parser.add_argument(
+        "--mid",
+        type=int,
+        required=True,
+        help="add a mediaid"
+    )
+
+    notification=subparsers.add_parser(
+    "notification",
+    help="Show new reviews for a favorite media"
+    )
+    notification.add_argument(
+        "--mid",
+        required=True,
+        type=int,
+        help="provide the media id"
+    )
+
     return parser
 
 

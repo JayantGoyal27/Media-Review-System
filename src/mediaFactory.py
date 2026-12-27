@@ -6,6 +6,54 @@ import csv
 import selectors
 from customlogging import logger
 
+async def setFavorite(userid,mid):
+    async with pool.connection() as conn:
+        cur=await conn.execute("SELECT id FROM favorite WHERE userid=%s and mediaid=%s",(userid,mid))
+        if await cur.fetchone() is not None:
+            print("ALREADY IN YOU FAVORITE")
+        else:
+            await conn.execute(
+                """
+                INSERT INTO favorite (userid,mediaid)
+                VALUES (%s,%s)
+                """,
+                (userid,mid)
+            )
+            print(f"{mid} : ADDED IN YOUR FAVORITE")
+
+async def deleteFavorite(userid, mid):
+    async with pool.connection() as conn:
+        cur = await conn.execute(
+            """
+            DELETE FROM favorite
+            WHERE userid=%s AND mediaid=%s
+            RETURNING id
+            """,
+            (userid, mid)
+        )
+        if await cur.fetchone() is None:
+            print("ALREADY NOT IN YOUR FAVORITES")
+        else:
+            print(f"{mid} : REMOVED FROM YOUR FAVORITES")
+
+async def listFavorite(userid):
+    async with pool.connection() as conn:
+        cur = await conn.execute(
+            "SELECT mediaid FROM favorite WHERE userid=%s",
+            (userid,)
+        )
+
+        rows = await cur.fetchall()
+        mediaids = [row[0] for row in rows]
+
+    if not mediaids:
+        print("NO FAVORITES FOUND")
+        return
+
+    for media_type in ("movies", "songs", "webshows"):
+        await fetchmedia(media_type, mediaids)
+    
+
 async def setMedia(name, media_type, genre):
 
     async with pool.connection() as conn:
@@ -45,17 +93,20 @@ async def deleteMedia(name,type,genre):
         print(media_id)
         logger.info(f"MEDIA DELETED | id={media_id} | name={name} | genre={genre}")
 
-async def fetchmedia(type):
+async def fetchmedia(type,mediaid=None):
     async with pool.connection() as conn:
         print(f"{type.upper()}:")
-        cur = await conn.execute(t"SELECT * FROM {type:i}")
+        if mediaid is not None:
+            cur = await conn.execute(t"SELECT * FROM {type:i} WHERE id = ANY({mediaid})")
+        else:
+            cur = await conn.execute(t"SELECT * FROM {type:i}")
         media=await cur.fetchall()
         for mid, name, rating, genre in media:
             if rating is not None:
                 print(f"ID: {mid} | Name: {name:<20} | Rating: {rating:.2f} | Genre: {genre}")
             else:
                 print(f"ID: {mid} | Name: {name:<20} | Rating: {rating } | Genre: {genre}")
-        logger.info(f"FETCHED {len(media)} ENTRIES FROM {genre}")
+        logger.info(f"FETCHED {len(media)} ENTRIES FROM {type}")
     
 class MediaFactory:
 
@@ -103,6 +154,17 @@ class MediaFactory:
     @staticmethod
     async def medialist(type):
         await fetchmedia(type)
+
+    @staticmethod
+    async def favorite(userid):
+        await listFavorite(userid)
+    @staticmethod
+    async def addfavorite(userid,mid):
+        await setFavorite(userid,mid)
+
+    @staticmethod
+    async def removefavorite(userid,mid):
+        await deleteFavorite(userid,mid)
 
 # async def main():
 #     async with pool:

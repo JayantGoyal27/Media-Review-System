@@ -4,6 +4,7 @@ from mediaFactory import MediaFactory
 from reviewFactory import reviewFactory
 from recommendation import show_recommendations
 from auth import login, validate_session, logout
+from notification import fetchNotification
 from customlogging import logger
 
 import asyncio
@@ -128,6 +129,28 @@ async def main():
                 k=args.top
             )
 
+        elif args.command == "favorite":
+            await MediaFactory.favorite(
+                userid=user_id
+            )
+
+        elif args.command == "addfavorite":
+            await MediaFactory.addfavorite(
+                userid=user_id,
+                mid=args.mid
+            )
+
+        elif args.command == "removeFavorite":
+            await MediaFactory.removefavorite(
+                userid=user_id,
+                mid=args.mid
+            )
+
+        elif args.command == "notification":
+            await fetchNotification(
+                userid=user_id,
+                mediaid=args.mid
+        )
         logger.info("CONNECTION ENDED")
 
 
