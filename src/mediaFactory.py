@@ -1,9 +1,7 @@
 # from db import connection as conn
 from db import pool
-import psycopg
 import asyncio
 import csv
-import selectors
 from customlogging import logger
 
 async def setFavorite(userid,mid):
@@ -165,25 +163,3 @@ class MediaFactory:
     @staticmethod
     async def removefavorite(userid,mid):
         await deleteFavorite(userid,mid)
-
-# async def main():
-#     async with pool:
-
-#         # await MediaFactory.bulkMediaCreation("media.txt")
-#         # await MediaFactory.deleteMedia("bhaagi","movie")
-#         # await MediaFactory.deleteMedia("end of the world","songs")
-#         # await MediaFactory.deleteMedia("house of cards","shows")
-#         # await MediaFactory.lists()
-#         await MediaFactory.medialist("songs")
-
-# asyncio.run(
-#     main(),
-#     loop_factory=lambda: asyncio.SelectorEventLoop(
-#         selectors.SelectSelector()
-#     )
-# )
-
-
-# media = MediaFactory.createMedia("saiyaara", "movie")
-# delmedia=MediaFactory.deleteMedia("saiyaara","movie")
-# MediaFactory.lists()

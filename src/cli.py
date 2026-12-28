@@ -114,12 +114,12 @@ def create_parser():
         "recommend",
         help="Recommend media based on user genre preferences"
     )
-    recommend_parser.add_argument(
-        "--user",
-        type=int,
-        required=True,
-        help="User ID"
-    )
+    # recommend_parser.add_argument(
+    #     "--user",
+    #     type=int,
+    #     required=True,
+    #     help="User ID"
+    # )
 
     recommend_parser.add_argument(
         "--top",

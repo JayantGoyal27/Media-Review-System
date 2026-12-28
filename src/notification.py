@@ -16,8 +16,7 @@ async def get_notifications(userid, mediaid):
               WHERE nr.userid = %s
                 AND nr.notification_id = n.id
           )
-        ORDER BY n.created_at ASC, n.id ASC
-        LIMIT 5;
+        ORDER BY n.created_at ASC, n.id ASC;
     """
 
     async with pool.connection() as conn:

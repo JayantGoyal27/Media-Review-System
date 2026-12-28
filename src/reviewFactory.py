@@ -1,6 +1,6 @@
 import asyncio
 import json
-
+import random
 import redis.exceptions
 
 from customlogging import logger
@@ -12,6 +12,7 @@ from threading_reviews import submit_reviews_threaded
 from redis_cache import (
     redis_client,
     CACHE_TTL,
+    CACHE_TTL_JITTER,
     invalidate_reviews_cache
 )
 
@@ -117,7 +118,7 @@ class reviewFactory:
                 SELECT m.name, r.ratings, r.comments
                 FROM reviews r
                 JOIN media m ON m.id = r.mediaid
-                WHERE m.name = %s
+                WHERE LOWER(m.name) = %s
                 ORDER BY r.ratings DESC
                 LIMIT %s
             """
@@ -126,7 +127,7 @@ class reviewFactory:
 
                 cur = await conn.execute(
                     query,
-                    (media, k)
+                    (media.lower(), k)
                 )
 
                 results = await cur.fetchall()
@@ -140,7 +141,7 @@ class reviewFactory:
                 await redis_client.set(
                     cache_key,
                     json.dumps(results),
-                    ex=CACHE_TTL
+                    ex=CACHE_TTL + random.randint(0, CACHE_TTL_JITTER)
                 )
 
                 logger.info(

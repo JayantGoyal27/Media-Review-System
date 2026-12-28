@@ -125,7 +125,7 @@ async def main():
                 )
 
             await show_recommendations(
-                userid=args.user,
+                userid=user_id,
                 k=args.top
             )
 

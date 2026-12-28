@@ -2,8 +2,8 @@ import redis.asyncio as redis
 
 from customlogging import logger
 
-
-CACHE_TTL = 300
+CACHE_TTL = 180
+CACHE_TTL_JITTER =60
 
 redis_client = redis.Redis(
     host="localhost",
