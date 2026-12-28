@@ -123,6 +123,16 @@ async def login():
     print(f"LOGIN SUCCESSFUL: {username}")
     print(f"SESSION TTL: {SESSION_TTL} seconds")
 
+async def signup():
+    print("SIGNING UP")
+    username=input("ENTER USERNAME: ")
+    password=getpass.getpass("ENTER PASSWORD ")
+    userr=user(username,password)
+    id=await userr.addUser()
+    if id:
+        print(f"{username} : USER ADDED SUCCESSFULLY")
+    else:
+        print(f"SOME ERROR OCCURED WHILE CREATING PLEASE TRY AGAIN")
 
 async def validate_session():
 

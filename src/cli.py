@@ -22,6 +22,10 @@ def create_parser():
         help="Logout from Media Review System"
     )
 
+    subparsers.add_parser(
+        "signup",
+        help="to sign up new user"
+    )
     # ADD MEDIA
     add_media = subparsers.add_parser(
         "add-media",

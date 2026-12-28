@@ -3,7 +3,7 @@ from db import pool
 from mediaFactory import MediaFactory
 from reviewFactory import reviewFactory
 from recommendation import show_recommendations
-from auth import login, validate_session, logout
+from auth import login, validate_session, logout, signup
 from notification import fetchNotification
 from customlogging import logger
 
@@ -22,7 +22,6 @@ async def main():
             logger.info("DATABASE CONNECTION ESTABLISHED")
 
             await login()
-
         return
 
     # LOGOUT
@@ -31,6 +30,11 @@ async def main():
         await logout()
         return
 
+    if args.command == "signup":
+        async with pool:
+            await signup()
+            print("PLEASE LOGIN")
+        return
     # AUTHENTICATION CHECK
     user_id = await validate_session()
 
@@ -44,8 +48,7 @@ async def main():
         return
 
     # EXECUTE PROTECTED COMMANDS
-    async with pool:
-
+    async with pool:   
         logger.info("CONNECTION ESTABLISHED")
 
         if args.command == "add-media":

@@ -4,7 +4,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from customlogging import logger
 from db import create_pool, create_event_loop
-from review_repository import insert_review
+from review_insertion import insert_review
 
 
 def read_reviews(file_path, userid):

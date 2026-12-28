@@ -6,7 +6,7 @@ import redis.exceptions
 from customlogging import logger
 from db import pool
 
-from review_repository import insert_review
+from review_insertion import insert_review
 from threading_reviews import submit_reviews_threaded
 
 from redis_cache import (
