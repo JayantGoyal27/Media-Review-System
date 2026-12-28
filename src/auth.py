@@ -6,6 +6,7 @@ import getpass
 
 from redis_cache import redis_client
 from user import user
+from customlogging import logger
 
 
 SESSION_KEY = "active_session"
@@ -120,6 +121,7 @@ async def login():
 
     save_session_token(token)
 
+    logger.info("LOGIN SUCCESSFUL | user_id=%s", account._id)
     print(f"LOGIN SUCCESSFUL: {username}")
     print(f"SESSION TTL: {SESSION_TTL} seconds")
 
@@ -150,6 +152,7 @@ async def validate_session():
     )
 
     if user_id is None:
+        logger.warning("SESSION VALIDATION FAILED")
         return None
 
     return int(user_id)
@@ -170,4 +173,5 @@ async def logout():
 
     remove_session_token()
 
+    logger.info("LOGOUT COMPLETED")
     print("LOGOUT SUCCESSFUL")

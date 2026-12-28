@@ -1,4 +1,5 @@
 from db import pool
+from customlogging import logger
 
 
 async def recommend_by_genre(userid: int, k: int = 10):
@@ -90,7 +91,14 @@ async def recommend_by_genre(userid: int, k: int = 10):
             (userid, userid, k)
         )
 
-        return await cur.fetchall()
+        recommendations = await cur.fetchall()
+        logger.info(
+            "RECOMMENDATIONS FETCHED | user_id=%s | requested_per_type=%s | count=%s",
+            userid,
+            k,
+            len(recommendations)
+        )
+        return recommendations
 
 
 async def show_recommendations(userid: int, k: int = 10):
@@ -98,6 +106,7 @@ async def show_recommendations(userid: int, k: int = 10):
     recommendations = await recommend_by_genre(userid, k)
 
     if not recommendations:
+        logger.info("NO RECOMMENDATIONS AVAILABLE | user_id=%s", userid)
         print("No recommendations available.")
         return
 

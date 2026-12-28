@@ -17,6 +17,7 @@ async def setFavorite(userid,mid):
                 """,
                 (userid,mid)
             )
+            logger.info("FAVORITE ADDED | user_id=%s | media_id=%s", userid, mid)
             print(f"{mid} : ADDED IN YOUR FAVORITE")
 
 async def deleteFavorite(userid, mid):
@@ -32,6 +33,7 @@ async def deleteFavorite(userid, mid):
         if await cur.fetchone() is None:
             print("ALREADY NOT IN YOUR FAVORITES")
         else:
+            logger.info("FAVORITE REMOVED | user_id=%s | media_id=%s", userid, mid)
             print(f"{mid} : REMOVED FROM YOUR FAVORITES")
 
 async def listFavorite(userid):
@@ -43,6 +45,8 @@ async def listFavorite(userid):
 
         rows = await cur.fetchall()
         mediaids = [row[0] for row in rows]
+
+    logger.info("FAVORITES FETCHED | user_id=%s | count=%s", userid, len(mediaids))
 
     if not mediaids:
         print("NO FAVORITES FOUND")
@@ -135,6 +139,7 @@ class MediaFactory:
 
         logger.info(f"BULK MEDIA: {len(task)} ENTRIES QUEUED FROM {file}")
         await asyncio.gather(*task)
+        logger.info("BULK MEDIA IMPORT COMPLETED | count=%s", len(task))
 
     @staticmethod
     async def deleteMedia(name, type,genre):

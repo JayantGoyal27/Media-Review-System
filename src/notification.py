@@ -1,5 +1,6 @@
 import asyncio
 from db import pool
+from customlogging import logger
 
 async def get_notifications(userid, mediaid):
     query = """
@@ -23,7 +24,14 @@ async def get_notifications(userid, mediaid):
         cur = await conn.execute(
             query, (userid, mediaid, userid)
         )
-        return await cur.fetchall()
+        notifications = await cur.fetchall()
+        logger.info(
+            "NOTIFICATIONS FETCHED | user_id=%s | media_id=%s | count=%s",
+            userid,
+            mediaid,
+            len(notifications)
+        )
+        return notifications
 
 async def mark_as_read(userid, notification_ids):
     query = """
@@ -38,6 +46,11 @@ async def mark_as_read(userid, notification_ids):
                 query,
                 [(userid, nid) for nid in notification_ids]
             )
+    logger.info(
+        "NOTIFICATIONS MARKED READ | user_id=%s | count=%s",
+        userid,
+        len(notification_ids)
+    )
 
 
 async def fetchNotification(userid,mediaid):

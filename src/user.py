@@ -1,5 +1,6 @@
 from db import pool
 from psycopg import errors
+from customlogging import logger
 
 
 class user:
@@ -25,8 +26,10 @@ class user:
                 )
 
                 self._id = (await cur.fetchone())[0]
+                logger.info("USER CREATED | user_id=%s", self._id)
 
             except errors.UniqueViolation:
+                logger.warning("USER CREATION REJECTED | duplicate username")
                 raise ValueError(
                     "PLEASE CHOOSE A DIFFERENT USERNAME | ALREADY TAKEN"
                 )
@@ -50,6 +53,7 @@ class user:
             result = await cur.fetchone()
 
             if result is None:
+                logger.warning("LOGIN REJECTED | invalid credentials")
                 raise ValueError(
                     "INVALID USERNAME OR PASSWORD"
                 )
@@ -57,6 +61,7 @@ class user:
             self._id, stored_password = result
 
             if stored_password != self._password:
+                logger.warning("LOGIN REJECTED | invalid credentials")
                 raise ValueError(
                     "INVALID USERNAME OR PASSWORD"
                 )
@@ -86,6 +91,12 @@ class user:
             )
 
             reviews = await cur.fetchall()
+
+        logger.info(
+            "USER REVIEWS FETCHED | user_id=%s | count=%s",
+            self._id,
+            len(reviews)
+        )
 
         if not reviews:
             print("NO REVIEWS FOUND")
@@ -131,6 +142,7 @@ class user:
         if deleted_user is None:
             raise ValueError("USER NOT FOUND")
 
+        logger.info("USER DELETED | user_id=%s", self._id)
         print("USER DELETED SUCCESSFULLY")
 
         return True
