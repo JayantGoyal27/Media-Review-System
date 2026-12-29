@@ -1,0 +1,509 @@
+2026-12-29 23:19:13,615 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:19:22,256 | WARNING | media_review:72 | LOGIN REJECTED | invalid credentials
+2026-12-29 23:19:22,256 | WARNING | media_review:176 | COMMAND REJECTED | INVALID USERNAME OR PASSWORD
+2026-12-29 23:19:32,809 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:19:40,373 | INFO | media_review:92 | LOGIN SUCCESSFUL | user_id=1111 | profile=default
+2026-12-29 23:21:03,542 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:21:03,566 | INFO | media_review:89 | FETCHING LIST OF movies
+2026-12-29 23:21:03,577 | INFO | media_review:129 | FETCHED 23 ENTRIES FROM movies
+2026-12-29 23:21:52,836 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:21:52,873 | INFO | media_review:99 | FETCHING ALL THE MEDIA
+2026-12-29 23:21:52,879 | INFO | media_review:129 | FETCHED 23 ENTRIES FROM movies
+2026-12-29 23:21:52,881 | INFO | media_review:129 | FETCHED 22 ENTRIES FROM songs
+2026-12-29 23:21:52,883 | INFO | media_review:129 | FETCHED 21 ENTRIES FROM webshows
+2026-12-29 23:22:08,995 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:22:09,023 | INFO | media_review:78 | ADDING EVERY ENTRY IN :.\src\data\media.txt
+2026-12-29 23:22:09,026 | INFO | media_review:155 | BULK MEDIA: 62 ENTRIES QUEUED FROM .\src\data\media.txt
+2026-12-29 23:22:09,135 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=life is real | type=song
+2026-12-29 23:22:09,137 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=reacher | type=show
+2026-12-29 23:22:09,138 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=john wick | type=movie
+2026-12-29 23:22:09,139 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=the dark knight | type=movie
+2026-12-29 23:22:09,141 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=mad max fury road | type=movie
+2026-12-29 23:22:09,142 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=mission impossible | type=movie
+2026-12-29 23:22:09,144 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=gladiator | type=movie
+2026-12-29 23:22:09,145 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=inception | type=movie
+2026-12-29 23:22:09,146 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=interstellar | type=movie
+2026-12-29 23:22:09,149 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=the matrix | type=movie
+2026-12-29 23:22:09,151 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=avatar | type=movie
+2026-12-29 23:22:09,152 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=the martian | type=movie
+2026-12-29 23:22:09,157 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=titanic | type=movie
+2026-12-29 23:22:09,158 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=doomsday | type=movie
+2026-12-29 23:22:09,159 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=the notebook | type=movie
+2026-12-29 23:22:09,160 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=la la land | type=movie
+2026-12-29 23:22:09,161 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=pride and prejudice | type=movie
+2026-12-29 23:22:09,161 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=shutter island | type=movie
+2026-12-29 23:22:09,162 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=gone girl | type=movie
+2026-12-29 23:22:09,163 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=seven | type=movie
+2026-12-29 23:22:09,164 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=the shawshank redemption | type=movie
+2026-12-29 23:22:09,165 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=forrest gump | type=movie
+2026-12-29 23:22:09,167 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=blinding lights | type=song
+2026-12-29 23:22:09,168 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=shape of you | type=song
+2026-12-29 23:22:09,169 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=levitating | type=song
+2026-12-29 23:22:09,170 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=bad romance | type=song
+2026-12-29 23:22:09,170 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=as it was | type=song
+2026-12-29 23:22:09,171 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=perfect | type=song
+2026-12-29 23:22:09,172 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=all of me | type=song
+2026-12-29 23:22:09,173 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=someone like you | type=song
+2026-12-29 23:22:09,174 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=love story | type=song
+2026-12-29 23:22:09,175 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=until i found you | type=song
+2026-12-29 23:22:09,176 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=believer | type=song
+2026-12-29 23:22:09,177 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=numb | type=song
+2026-12-29 23:22:09,178 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=in the end | type=song
+2026-12-29 23:22:09,179 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=bohemian rhapsody | type=song
+2026-12-29 23:22:09,180 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=thunderstruck | type=song
+2026-12-29 23:22:09,181 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=skyfall | type=song
+2026-12-29 23:22:09,183 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=counting stars | type=song
+2026-12-29 23:22:09,184 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=let her go | type=song
+2026-12-29 23:22:09,185 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=fix you | type=song
+2026-12-29 23:22:09,186 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=radioactive | type=song
+2026-12-29 23:22:09,187 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=the boys | type=show
+2026-12-29 23:22:09,187 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=jack ryan | type=show
+2026-12-29 23:22:09,188 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=the punisher | type=show
+2026-12-29 23:22:09,189 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=daredevil | type=show
+2026-12-29 23:22:09,190 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=dark | type=show
+2026-12-29 23:22:09,190 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=stranger things | type=show
+2026-12-29 23:22:09,191 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=black mirror | type=show
+2026-12-29 23:22:09,192 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=westworld | type=show
+2026-12-29 23:22:09,193 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=the expanse | type=show
+2026-12-29 23:22:09,193 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=suits | type=show
+2026-12-29 23:22:09,194 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=breaking bad | type=show
+2026-12-29 23:22:09,194 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=better call saul | type=show
+2026-12-29 23:22:09,196 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=succession | type=show
+2026-12-29 23:22:09,196 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=the crown | type=show
+2026-12-29 23:22:09,198 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=money heist | type=show
+2026-12-29 23:22:09,199 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=you | type=show
+2026-12-29 23:22:09,201 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=mindhunter | type=show
+2026-12-29 23:22:09,201 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=true detective | type=show
+2026-12-29 23:22:09,203 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=friends | type=show
+2026-12-29 23:22:09,203 | WARNING | media_review:72 | MEDIA ALREADY EXISTS | name=the office | type=show
+2026-12-29 23:22:09,204 | INFO | media_review:164 | BULK MEDIA IMPORT COMPLETED | count=62 | failed=0
+2026-12-29 23:22:56,026 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:22:56,067 | INFO | media_review:66 | ADDING naruto : movie : anime
+2026-12-29 23:22:56,115 | INFO | media_review:80 | MEDIA CREATED | id=11410 | name=naruto | type=movie | genre=anime
+2026-12-29 23:23:19,838 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:24:10,448 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:24:10,490 | INFO | media_review:105 | ADDING REVIEWS
+2026-12-29 23:24:10,499 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11410 | rating=5
+2026-12-29 23:24:10,541 | INFO | media_review:34 | SINGLE REVIEW COMPLETED | user=1111 | media=11410
+2026-12-29 23:24:33,679 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:24:33,716 | INFO | media_review:105 | ADDING REVIEWS
+2026-12-29 23:24:33,761 | WARNING | media_review:176 | COMMAND REJECTED | MEDIA ID DOES NOT EXIST: 114100
+2026-12-29 23:24:48,997 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:25:11,126 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:25:11,160 | INFO | media_review:124 | FETCHING REVIEWS
+2026-12-29 23:25:11,164 | INFO | media_review:123 | FETCHED 1 REVIEWS FOR naruto (k=None)
+2026-12-29 23:25:11,165 | INFO | media_review:135 | CACHED REVIEWS FOR naruto
+2026-12-29 23:25:20,677 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:25:20,713 | INFO | media_review:124 | FETCHING REVIEWS
+2026-12-29 23:25:20,717 | INFO | media_review:123 | FETCHED 0 REVIEWS FOR dark (k=None)
+2026-12-29 23:25:20,719 | INFO | media_review:135 | CACHED REVIEWS FOR dark
+2026-12-29 23:25:20,719 | WARNING | media_review:146 | NO REVIEWS FOUND FOR dark
+2026-12-29 23:25:26,218 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:25:26,233 | INFO | media_review:124 | FETCHING REVIEWS
+2026-12-29 23:25:26,234 | INFO | media_review:92 | CACHE HIT FOR naruto
+2026-12-29 23:25:42,302 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:25:42,325 | INFO | media_review:124 | FETCHING REVIEWS
+2026-12-29 23:25:42,327 | INFO | media_review:92 | CACHE HIT FOR naruTO
+2026-12-29 23:25:58,386 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:25:58,404 | INFO | media_review:124 | FETCHING REVIEWS
+2026-12-29 23:25:58,408 | INFO | media_review:123 | FETCHED 1 REVIEWS FOR naruto (k=5)
+2026-12-29 23:25:58,409 | INFO | media_review:135 | CACHED REVIEWS FOR naruto
+2026-12-29 23:26:39,467 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:26:39,488 | INFO | media_review:45 | STARTING BULK REVIEW | file=.\src\data\reviews_3.csv | workers=4 | user=1111
+2026-12-29 23:26:39,489 | INFO | media_review:106 | STARTING THREADED IMPORT | reviews=150 | workers=4
+2026-12-29 23:26:39,601 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11212 | rating=4
+2026-12-29 23:26:39,601 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11212 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,603 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11213 | rating=3
+2026-12-29 23:26:39,603 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11213 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,604 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11214 | rating=3
+2026-12-29 23:26:39,604 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11214 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,605 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11219 | rating=5
+2026-12-29 23:26:39,605 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11219 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,607 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11220 | rating=4
+2026-12-29 23:26:39,607 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11220 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,609 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11221 | rating=4
+2026-12-29 23:26:39,609 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11221 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,610 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11223 | rating=5
+2026-12-29 23:26:39,610 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11223 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,611 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11226 | rating=5
+2026-12-29 23:26:39,612 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11226 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,613 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11227 | rating=4
+2026-12-29 23:26:39,613 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11227 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,614 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11229 | rating=5
+2026-12-29 23:26:39,614 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11229 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,616 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11231 | rating=5
+2026-12-29 23:26:39,616 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11231 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,617 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11233 | rating=4
+2026-12-29 23:26:39,617 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11233 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,620 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11235 | rating=4
+2026-12-29 23:26:39,620 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11235 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,623 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11237 | rating=5
+2026-12-29 23:26:39,624 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11237 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,626 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11239 | rating=4
+2026-12-29 23:26:39,626 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11239 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,627 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11241 | rating=4
+2026-12-29 23:26:39,628 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11241 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,629 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11243 | rating=5
+2026-12-29 23:26:39,629 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11243 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,631 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11245 | rating=5
+2026-12-29 23:26:39,631 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11245 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,633 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11247 | rating=5
+2026-12-29 23:26:39,633 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11247 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,635 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11249 | rating=4
+2026-12-29 23:26:39,635 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11249 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,636 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11212 | rating=3
+2026-12-29 23:26:39,637 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11212 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,637 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11250 | rating=4
+2026-12-29 23:26:39,637 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11250 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,638 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11214 | rating=4
+2026-12-29 23:26:39,638 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11214 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,638 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11253 | rating=5
+2026-12-29 23:26:39,639 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11253 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,640 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11255 | rating=5
+2026-12-29 23:26:39,640 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11255 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,640 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11215 | rating=4
+2026-12-29 23:26:39,641 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11215 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,642 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11257 | rating=4
+2026-12-29 23:26:39,642 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11257 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,643 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11219 | rating=4
+2026-12-29 23:26:39,644 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11219 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,644 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11259 | rating=4
+2026-12-29 23:26:39,644 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11259 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,645 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11261 | rating=5
+2026-12-29 23:26:39,645 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11261 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,645 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11221 | rating=5
+2026-12-29 23:26:39,646 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11221 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,647 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11263 | rating=5
+2026-12-29 23:26:39,647 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11263 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,648 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11265 | rating=4
+2026-12-29 23:26:39,648 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11265 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,649 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11222 | rating=3
+2026-12-29 23:26:39,649 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11222 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,650 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11267 | rating=4
+2026-12-29 23:26:39,650 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11267 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,650 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11224 | rating=5
+2026-12-29 23:26:39,650 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11224 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,652 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11269 | rating=5
+2026-12-29 23:26:39,652 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11269 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,653 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11225 | rating=5
+2026-12-29 23:26:39,653 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11225 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,655 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11271 | rating=5
+2026-12-29 23:26:39,655 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11271 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,655 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11228 | rating=5
+2026-12-29 23:26:39,655 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11228 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,657 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11230 | rating=4
+2026-12-29 23:26:39,657 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11230 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,660 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11232 | rating=5
+2026-12-29 23:26:39,660 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11232 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,662 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11234 | rating=5
+2026-12-29 23:26:39,662 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11234 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,663 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11236 | rating=5
+2026-12-29 23:26:39,663 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11236 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,664 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11238 | rating=5
+2026-12-29 23:26:39,664 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11238 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,665 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11240 | rating=5
+2026-12-29 23:26:39,665 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11240 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,666 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11242 | rating=4
+2026-12-29 23:26:39,667 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11242 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,668 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11244 | rating=4
+2026-12-29 23:26:39,668 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11244 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,669 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11246 | rating=4
+2026-12-29 23:26:39,669 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11246 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,670 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11248 | rating=4
+2026-12-29 23:26:39,670 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11248 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,671 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11251 | rating=5
+2026-12-29 23:26:39,671 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11251 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,672 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11252 | rating=5
+2026-12-29 23:26:39,672 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11252 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,672 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11273 | rating=4
+2026-12-29 23:26:39,673 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11273 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,673 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11254 | rating=4
+2026-12-29 23:26:39,673 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11254 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,673 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11275 | rating=5
+2026-12-29 23:26:39,674 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11275 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,674 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11256 | rating=5
+2026-12-29 23:26:39,674 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11256 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,674 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11277 | rating=5
+2026-12-29 23:26:39,674 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11277 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,675 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11258 | rating=5
+2026-12-29 23:26:39,675 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11258 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,676 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11214 | rating=4
+2026-12-29 23:26:39,676 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11214 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,676 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11260 | rating=4
+2026-12-29 23:26:39,676 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11260 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,677 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11228 | rating=4
+2026-12-29 23:26:39,677 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11228 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,677 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11262 | rating=5
+2026-12-29 23:26:39,677 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11262 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,678 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11264 | rating=5
+2026-12-29 23:26:39,678 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11264 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,679 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11248 | rating=4
+2026-12-29 23:26:39,679 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11248 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,679 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11266 | rating=5
+2026-12-29 23:26:39,679 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11266 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,680 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11268 | rating=5
+2026-12-29 23:26:39,680 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11268 | thread=ThreadPoolExecutor-0_0
+2026-12-29 23:26:39,680 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11268 | rating=5
+2026-12-29 23:26:39,680 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11268 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,681 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11270 | rating=4
+2026-12-29 23:26:39,681 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11270 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,682 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11272 | rating=4
+2026-12-29 23:26:39,682 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11272 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,683 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11274 | rating=5
+2026-12-29 23:26:39,683 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11274 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,683 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11276 | rating=5
+2026-12-29 23:26:39,683 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11276 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,686 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11212 | rating=4
+2026-12-29 23:26:39,686 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11212 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,687 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11221 | rating=5
+2026-12-29 23:26:39,687 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11221 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,688 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11236 | rating=4
+2026-12-29 23:26:39,688 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11236 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,689 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11261 | rating=4
+2026-12-29 23:26:39,689 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11261 | thread=ThreadPoolExecutor-0_2
+2026-12-29 23:26:39,706 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11212 | rating=5
+2026-12-29 23:26:39,707 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11212 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,710 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11213 | rating=2
+2026-12-29 23:26:39,710 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11213 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,712 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11215 | rating=5
+2026-12-29 23:26:39,712 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11215 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,715 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11219 | rating=5
+2026-12-29 23:26:39,715 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11219 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,717 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11220 | rating=4
+2026-12-29 23:26:39,717 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11220 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,719 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11222 | rating=4
+2026-12-29 23:26:39,719 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11222 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,721 | INFO | media_review:34 | REVIEW INSERTED | user=1111 | media=11223 | rating=4
+2026-12-29 23:26:39,721 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11223 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,724 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11226 | rating=4
+2026-12-29 23:26:39,724 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11226 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,725 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11227 | rating=3
+2026-12-29 23:26:39,725 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11227 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,727 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11229 | rating=4
+2026-12-29 23:26:39,727 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11229 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,729 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11231 | rating=4
+2026-12-29 23:26:39,729 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11231 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,730 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11233 | rating=4
+2026-12-29 23:26:39,730 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11233 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,731 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11235 | rating=3
+2026-12-29 23:26:39,731 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11235 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,732 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11237 | rating=4
+2026-12-29 23:26:39,732 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11237 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,734 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11239 | rating=3
+2026-12-29 23:26:39,734 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11239 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,735 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11241 | rating=5
+2026-12-29 23:26:39,735 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11241 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,736 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11243 | rating=4
+2026-12-29 23:26:39,736 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11243 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,737 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11245 | rating=4
+2026-12-29 23:26:39,737 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11245 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,738 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11247 | rating=4
+2026-12-29 23:26:39,738 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11247 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,739 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11249 | rating=5
+2026-12-29 23:26:39,739 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11249 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,740 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11250 | rating=4
+2026-12-29 23:26:39,740 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11250 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,741 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11253 | rating=4
+2026-12-29 23:26:39,741 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11253 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,742 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11255 | rating=4
+2026-12-29 23:26:39,742 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11255 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,743 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11257 | rating=3
+2026-12-29 23:26:39,743 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11257 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,744 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11259 | rating=3
+2026-12-29 23:26:39,745 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11259 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,746 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11261 | rating=4
+2026-12-29 23:26:39,746 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11261 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,747 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11263 | rating=4
+2026-12-29 23:26:39,747 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11263 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,748 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11265 | rating=3
+2026-12-29 23:26:39,748 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11265 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,749 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11267 | rating=4
+2026-12-29 23:26:39,749 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11267 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,750 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11213 | rating=4
+2026-12-29 23:26:39,750 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11213 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,750 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11269 | rating=4
+2026-12-29 23:26:39,750 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11269 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,751 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11271 | rating=5
+2026-12-29 23:26:39,751 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11271 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,751 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11214 | rating=5
+2026-12-29 23:26:39,751 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11214 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,752 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11273 | rating=3
+2026-12-29 23:26:39,752 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11273 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,753 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11215 | rating=4
+2026-12-29 23:26:39,753 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11215 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,753 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11275 | rating=4
+2026-12-29 23:26:39,753 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11275 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,754 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11220 | rating=5
+2026-12-29 23:26:39,754 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11220 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,754 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11277 | rating=4
+2026-12-29 23:26:39,754 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11277 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,755 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11221 | rating=5
+2026-12-29 23:26:39,755 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11221 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,756 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11219 | rating=4
+2026-12-29 23:26:39,756 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11219 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,757 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11233 | rating=5
+2026-12-29 23:26:39,757 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11233 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,757 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11222 | rating=4
+2026-12-29 23:26:39,757 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11222 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,758 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11252 | rating=5
+2026-12-29 23:26:39,758 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11252 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,758 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11224 | rating=4
+2026-12-29 23:26:39,758 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11224 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,759 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11277 | rating=4
+2026-12-29 23:26:39,759 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11277 | thread=ThreadPoolExecutor-0_1
+2026-12-29 23:26:39,760 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11225 | rating=4
+2026-12-29 23:26:39,760 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11225 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,761 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11228 | rating=4
+2026-12-29 23:26:39,761 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11228 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,762 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11230 | rating=3
+2026-12-29 23:26:39,762 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11230 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,764 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11232 | rating=4
+2026-12-29 23:26:39,764 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11232 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,765 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11234 | rating=4
+2026-12-29 23:26:39,765 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11234 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,766 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11236 | rating=5
+2026-12-29 23:26:39,766 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11236 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,767 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11238 | rating=4
+2026-12-29 23:26:39,767 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11238 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,768 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11240 | rating=4
+2026-12-29 23:26:39,768 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11240 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,769 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11242 | rating=3
+2026-12-29 23:26:39,769 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11242 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,770 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11244 | rating=5
+2026-12-29 23:26:39,770 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11244 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,771 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11246 | rating=3
+2026-12-29 23:26:39,771 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11246 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,772 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11248 | rating=3
+2026-12-29 23:26:39,772 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11248 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,773 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11251 | rating=5
+2026-12-29 23:26:39,773 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11251 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,774 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11252 | rating=4
+2026-12-29 23:26:39,774 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11252 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,775 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11254 | rating=3
+2026-12-29 23:26:39,775 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11254 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,776 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11256 | rating=4
+2026-12-29 23:26:39,776 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11256 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,777 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11258 | rating=4
+2026-12-29 23:26:39,777 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11258 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,778 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11260 | rating=4
+2026-12-29 23:26:39,778 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11260 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,779 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11262 | rating=4
+2026-12-29 23:26:39,779 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11262 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,780 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11264 | rating=4
+2026-12-29 23:26:39,780 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11264 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,781 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11266 | rating=4
+2026-12-29 23:26:39,781 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11266 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,782 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11268 | rating=5
+2026-12-29 23:26:39,782 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11268 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,783 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11270 | rating=3
+2026-12-29 23:26:39,783 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11270 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,784 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11272 | rating=4
+2026-12-29 23:26:39,784 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11272 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,785 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11274 | rating=4
+2026-12-29 23:26:39,785 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11274 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,786 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11276 | rating=4
+2026-12-29 23:26:39,786 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11276 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,787 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11213 | rating=3
+2026-12-29 23:26:39,787 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11213 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,788 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11224 | rating=5
+2026-12-29 23:26:39,788 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11224 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,789 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11241 | rating=4
+2026-12-29 23:26:39,789 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11241 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,790 | INFO | media_review:23 | REVIEW UPDATED | user=1111 | media=11263 | rating=4
+2026-12-29 23:26:39,790 | INFO | media_review:88 | REVIEW PROCESSED | user=1111 | media=11263 | thread=ThreadPoolExecutor-0_3
+2026-12-29 23:26:39,793 | INFO | media_review:118 | THREADED DATABASE IMPORT COMPLETED | reviews=150 | saved=150
+2026-12-29 23:26:39,795 | INFO | media_review:60 | CACHE INVALIDATED | media=westworld
+2026-12-29 23:26:39,796 | INFO | media_review:60 | CACHE INVALIDATED | media=the martian
+2026-12-29 23:26:39,797 | INFO | media_review:60 | CACHE INVALIDATED | media=john wick
+2026-12-29 23:26:39,799 | INFO | media_review:60 | CACHE INVALIDATED | media=believer
+2026-12-29 23:26:39,799 | INFO | media_review:60 | CACHE INVALIDATED | media=the punisher
+2026-12-29 23:26:39,800 | INFO | media_review:60 | CACHE INVALIDATED | media=blinding lights
+2026-12-29 23:26:39,801 | INFO | media_review:60 | CACHE INVALIDATED | media=let her go
+2026-12-29 23:26:39,802 | INFO | media_review:60 | CACHE INVALIDATED | media=daredevil
+2026-12-29 23:26:39,803 | INFO | media_review:60 | CACHE INVALIDATED | media=doomsday
+2026-12-29 23:26:39,804 | INFO | media_review:60 | CACHE INVALIDATED | media=money heist
+2026-12-29 23:26:39,805 | INFO | media_review:60 | CACHE INVALIDATED | media=mindhunter
+2026-12-29 23:26:39,807 | INFO | media_review:60 | CACHE INVALIDATED | media=avatar
+2026-12-29 23:26:39,808 | INFO | media_review:60 | CACHE INVALIDATED | media=the notebook
+2026-12-29 23:26:39,809 | INFO | media_review:60 | CACHE INVALIDATED | media=bohemian rhapsody
+2026-12-29 23:26:39,810 | INFO | media_review:60 | CACHE INVALIDATED | media=mad max fury road
+2026-12-29 23:26:39,811 | INFO | media_review:60 | CACHE INVALIDATED | media=skyfall
+2026-12-29 23:26:39,813 | INFO | media_review:29 | INVALIDATED 1 CACHE KEYS FOR dark
+2026-12-29 23:26:39,813 | INFO | media_review:60 | CACHE INVALIDATED | media=dark
+2026-12-29 23:26:39,814 | INFO | media_review:60 | CACHE INVALIDATED | media=interstellar
+2026-12-29 23:26:39,815 | INFO | media_review:60 | CACHE INVALIDATED | media=until i found you
+2026-12-29 23:26:39,816 | INFO | media_review:60 | CACHE INVALIDATED | media=shape of you
+2026-12-29 23:26:39,817 | INFO | media_review:60 | CACHE INVALIDATED | media=gladiator
+2026-12-29 23:26:39,818 | INFO | media_review:60 | CACHE INVALIDATED | media=numb
+2026-12-29 23:26:39,820 | INFO | media_review:60 | CACHE INVALIDATED | media=love story
+2026-12-29 23:26:39,821 | INFO | media_review:60 | CACHE INVALIDATED | media=bad romance
+2026-12-29 23:26:39,822 | INFO | media_review:60 | CACHE INVALIDATED | media=true detective
+2026-12-29 23:26:39,823 | INFO | media_review:60 | CACHE INVALIDATED | media=in the end
+2026-12-29 23:26:39,824 | INFO | media_review:60 | CACHE INVALIDATED | media=levitating
+2026-12-29 23:26:39,825 | INFO | media_review:60 | CACHE INVALIDATED | media=jack ryan
+2026-12-29 23:26:39,826 | INFO | media_review:60 | CACHE INVALIDATED | media=gone girl
+2026-12-29 23:26:39,827 | INFO | media_review:60 | CACHE INVALIDATED | media=the matrix
+2026-12-29 23:26:39,828 | INFO | media_review:60 | CACHE INVALIDATED | media=reacher
+2026-12-29 23:26:39,829 | INFO | media_review:60 | CACHE INVALIDATED | media=you
+2026-12-29 23:26:39,830 | INFO | media_review:60 | CACHE INVALIDATED | media=fairytale
+2026-12-29 23:26:39,831 | INFO | media_review:60 | CACHE INVALIDATED | media=forrest gump
+2026-12-29 23:26:39,832 | INFO | media_review:60 | CACHE INVALIDATED | media=the shawshank redemption
+2026-12-29 23:26:39,832 | INFO | media_review:60 | CACHE INVALIDATED | media=as it was
+2026-12-29 23:26:39,833 | INFO | media_review:60 | CACHE INVALIDATED | media=black mirror
+2026-12-29 23:26:39,834 | INFO | media_review:60 | CACHE INVALIDATED | media=la la land
+2026-12-29 23:26:39,835 | INFO | media_review:60 | CACHE INVALIDATED | media=the office
+2026-12-29 23:26:39,836 | INFO | media_review:60 | CACHE INVALIDATED | media=stranger things
+2026-12-29 23:26:39,837 | INFO | media_review:60 | CACHE INVALIDATED | media=the dark knight
+2026-12-29 23:26:39,838 | INFO | media_review:60 | CACHE INVALIDATED | media=seven
+2026-12-29 23:26:39,839 | INFO | media_review:60 | CACHE INVALIDATED | media=counting stars
+2026-12-29 23:26:39,840 | INFO | media_review:60 | CACHE INVALIDATED | media=someone like you
+2026-12-29 23:26:39,841 | INFO | media_review:60 | CACHE INVALIDATED | media=shutter island
+2026-12-29 23:26:39,842 | INFO | media_review:60 | CACHE INVALIDATED | media=breaking bad
+2026-12-29 23:26:39,843 | INFO | media_review:60 | CACHE INVALIDATED | media=life is real
+2026-12-29 23:26:39,844 | INFO | media_review:60 | CACHE INVALIDATED | media=inception
+2026-12-29 23:26:39,845 | INFO | media_review:60 | CACHE INVALIDATED | media=the crown
+2026-12-29 23:26:39,847 | INFO | media_review:60 | CACHE INVALIDATED | media=all of me
+2026-12-29 23:26:39,847 | INFO | media_review:60 | CACHE INVALIDATED | media=the expanse
+2026-12-29 23:26:39,848 | INFO | media_review:60 | CACHE INVALIDATED | media=the boys
+2026-12-29 23:26:39,849 | INFO | media_review:60 | CACHE INVALIDATED | media=thunderstruck
+2026-12-29 23:26:39,850 | INFO | media_review:60 | CACHE INVALIDATED | media=titanic
+2026-12-29 23:26:39,851 | INFO | media_review:60 | CACHE INVALIDATED | media=radioactive
+2026-12-29 23:26:39,852 | INFO | media_review:60 | CACHE INVALIDATED | media=succession
+2026-12-29 23:26:39,852 | INFO | media_review:60 | CACHE INVALIDATED | media=better call saul
+2026-12-29 23:26:39,853 | INFO | media_review:60 | CACHE INVALIDATED | media=friends
+2026-12-29 23:26:39,854 | INFO | media_review:60 | CACHE INVALIDATED | media=pride and prejudice
+2026-12-29 23:26:39,855 | INFO | media_review:60 | CACHE INVALIDATED | media=mission impossible
+2026-12-29 23:26:39,856 | INFO | media_review:60 | CACHE INVALIDATED | media=perfect
+2026-12-29 23:26:39,857 | INFO | media_review:60 | CACHE INVALIDATED | media=suits
+2026-12-29 23:26:39,858 | INFO | media_review:60 | CACHE INVALIDATED | media=fix you
+2026-12-29 23:26:39,858 | INFO | media_review:64 | BULK REVIEW COMPLETED | user=1111 | reviews=150 | affected_media=63
+2026-12-29 23:27:44,267 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:27:44,295 | INFO | media_review:95 | RECOMMENDATIONS FETCHED | user_id=1111 | requested_per_type=10 | count=3
+2026-12-29 23:27:57,262 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:27:57,285 | INFO | media_review:60 | FAVORITES FETCHED | user_id=1111 | count=2
+2026-12-29 23:27:57,288 | INFO | media_review:129 | FETCHED 1 ENTRIES FROM movies
+2026-12-29 23:27:57,289 | INFO | media_review:129 | FETCHED 0 ENTRIES FROM songs
+2026-12-29 23:27:57,290 | INFO | media_review:129 | FETCHED 1 ENTRIES FROM webshows
+2026-12-29 23:28:10,427 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:28:10,466 | INFO | media_review:48 | FAVORITE REMOVED | user_id=1111 | media_id=11219
+2026-12-29 23:28:28,410 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:28:28,434 | INFO | media_review:27 | NOTIFICATIONS FETCHED | user_id=1111 | media_id=11212 | count=0
+2026-12-29 23:28:36,629 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:28:43,375 | INFO | media_review:92 | LOGIN SUCCESSFUL | user_id=1113 | profile=default
+2026-12-29 23:28:54,019 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:28:54,040 | INFO | media_review:60 | FAVORITES FETCHED | user_id=1113 | count=1
+2026-12-29 23:28:54,043 | INFO | media_review:129 | FETCHED 1 ENTRIES FROM movies
+2026-12-29 23:28:54,045 | INFO | media_review:129 | FETCHED 0 ENTRIES FROM songs
+2026-12-29 23:28:54,046 | INFO | media_review:129 | FETCHED 0 ENTRIES FROM webshows
+2026-12-29 23:29:19,267 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:29:19,301 | INFO | media_review:31 | FAVORITE ADDED | user_id=1113 | media_id=11262
+2026-12-29 23:29:35,833 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:29:35,877 | INFO | media_review:27 | NOTIFICATIONS FETCHED | user_id=1113 | media_id=11262 | count=1
+2026-12-29 23:29:35,922 | INFO | media_review:50 | NOTIFICATIONS MARKED READ | user_id=1113 | count=1
+2026-12-29 23:29:46,788 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:29:53,553 | INFO | media_review:92 | LOGIN SUCCESSFUL | user_id=1111 | profile=default
+2026-12-29 23:29:58,203 | INFO | media_review:169 | STARTING THE MAIN FUNCTION
+2026-12-29 23:29:58,218 | INFO | media_review:60 | FAVORITES FETCHED | user_id=1111 | count=1
+2026-12-29 23:29:58,221 | INFO | media_review:129 | FETCHED 0 ENTRIES FROM movies
+2026-12-29 23:29:58,222 | INFO | media_review:129 | FETCHED 0 ENTRIES FROM songs
+2026-12-29 23:29:58,223 | INFO | media_review:129 | FETCHED 1 ENTRIES FROM webshows
