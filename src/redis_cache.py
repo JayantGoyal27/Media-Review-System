@@ -1,9 +1,9 @@
-import redis.asyncio as redis
+﻿import redis
 
 from customlogging import logger
 
 CACHE_TTL = 180
-CACHE_TTL_JITTER =60
+CACHE_TTL_JITTER = 60
 
 redis_client = redis.Redis(
     host="localhost",
@@ -12,7 +12,7 @@ redis_client = redis.Redis(
 )
 
 
-async def invalidate_reviews_cache(media_name):
+def invalidate_reviews_cache(media_name):
     """
     Invalidate all cached review queries
     for the given media name.
@@ -21,15 +21,10 @@ async def invalidate_reviews_cache(media_name):
     pattern = f"reviews:{media_name.lower()}:*"
 
     try:
-        keys = []
-
-        async for key in redis_client.scan_iter(
-            match=pattern
-        ):
-            keys.append(key)
+        keys = list(redis_client.scan_iter(match=pattern))
 
         if keys:
-            await redis_client.delete(*keys)
+            redis_client.delete(*keys)
 
             logger.info(
                 f"INVALIDATED {len(keys)} CACHE KEYS "
