@@ -1,0 +1,17 @@
+site_name: Media Review System
+site_description: Command-line app to review movies, songs and shows, with recommendations and notifications
+repo_url: https://github.com/JayantGoyal27/Media-Review-System
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Features: features.md
+  - CLI Commands: cli-commands.md
+
+theme:
+  name: readthedocs
+
+markdown_extensions:
+  - admonition
+  - toc:
+      permalink: true

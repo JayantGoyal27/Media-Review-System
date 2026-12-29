@@ -1,218 +1,109 @@
-"""Review service: reviewFactory (add / bulk / fetch) and redis_cache invalidation."""
+"""Reviews and caching: review_insertion.py, reviewFactory.py, redis_cache.py."""
 
-import asyncio
 import json
-from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-import redis.exceptions
+import redis
 
-import redis_cache
 import reviewFactory as review_module
+from conftest import review_responder
+from redis_cache import invalidate_reviews_cache
+from review_insertion import insert_review
 from reviewFactory import reviewFactory
 
 pytestmark = pytest.mark.unit
 
 
-@pytest.fixture
-def fake_redis(monkeypatch):
-    client = MagicMock(name="redis_client")
-    client.get = AsyncMock(return_value=None)
-    client.set = AsyncMock()
-    monkeypatch.setattr(review_module, "redis_client", client)
-    return client
+@pytest.mark.simple
+class TestInsertReview:
+    def test_new_review_is_inserted(self, db):
+        db.responder = review_responder({12: "inception"})
 
+        assert insert_review(db, 1, 12, 5, "great") == "inception"
+        assert "INSERT INTO reviews" in db.sql(2)
 
-@pytest.fixture
-def invalidate(monkeypatch):
-    mock = AsyncMock()
-    monkeypatch.setattr(review_module, "invalidate_reviews_cache", mock)
-    return mock
+    def test_existing_review_is_updated(self, db):
+        db.responder = review_responder({12: "inception"}, existing_reviews={(1, 12)})
 
+        insert_review(db, 1, 12, 3, "changed my mind")
 
-class TestAddReview:
-    def test_add_review_invalidates_cache_for_media_name(self, use_fake_pool, monkeypatch, invalidate):
-        use_fake_pool(review_module)
-        monkeypatch.setattr(review_module, "insert_review", AsyncMock(return_value="suits"))
+        assert "UPDATE reviews" in db.sql(2)
 
-        asyncio.run(reviewFactory.addReview(1, 11214, 5, "great"))
+    def test_unknown_media_raises(self, db):
+        db.responder = review_responder({})
 
-        invalidate.assert_awaited_once_with("suits")
+        with pytest.raises(ValueError, match="MEDIA ID DOES NOT EXIST: 99"):
+            insert_review(db, 1, 99, 5, "x")
 
-    def test_add_review_passes_values_to_repository(self, use_fake_pool, fake_conn, monkeypatch, invalidate):
-        use_fake_pool(review_module)
-        insert = AsyncMock(return_value="suits")
-        monkeypatch.setattr(review_module, "insert_review", insert)
+    @pytest.mark.parametrize("rating", [-1, 6])
+    def test_out_of_range_rating_raises_before_any_query(self, db, rating):
+        with pytest.raises(ValueError, match="between 0 and 5"):
+            insert_review(db, 1, 12, rating, "x")
 
-        asyncio.run(reviewFactory.addReview(1, 11214, 5, "great"))
+        assert db.calls == []
 
-        insert.assert_awaited_once_with(fake_conn, 1, 11214, 5, "great")
 
-    def test_add_review_unknown_media_does_not_invalidate_cache(self, use_fake_pool, monkeypatch, invalidate):
-        use_fake_pool(review_module)
-        monkeypatch.setattr(review_module, "insert_review", AsyncMock(side_effect=ValueError("MEDIA ID DOES NOT EXIST")))
+@pytest.mark.intermediate
+class TestCache:
+    def test_cache_hit_skips_database(self, db, fake_redis, capsys):
+        fake_redis.set("reviews:inception:None", json.dumps([["inception", 5, "wow"]]))
 
-        with pytest.raises(ValueError, match="MEDIA ID DOES NOT EXIST"):
-            asyncio.run(reviewFactory.addReview(1, 99999, 5, "x"))
+        reviewFactory.fetch_reviews("Inception")
 
-        invalidate.assert_not_awaited()
+        assert db.calls == []
+        assert "CACHE HIT" in capsys.readouterr().out
 
+    def test_cache_miss_reads_database_and_caches(self, db, fake_redis, capsys):
+        db.responses = [[("inception", 5, "wow")]]
 
-class TestBulkReview:
-    def test_bulk_review_no_valid_reviews_prints_message(self, monkeypatch, invalidate, capsys):
-        monkeypatch.setattr(review_module, "submit_reviews_threaded", lambda *a: (0, set()))
+        reviewFactory.fetch_reviews("Inception", 2)
 
-        asyncio.run(reviewFactory.bulk_review("f.csv", user_id=1))
+        assert db.calls[0][1] == ("inception", 2)
+        assert json.loads(fake_redis.data["reviews:inception:2"]) == [["inception", 5, "wow"]]
+        assert "NAME: inception | Rating: 5 | Comment: wow" in capsys.readouterr().out
 
-        assert capsys.readouterr().out == "No valid reviews found in CSV\n"
-        invalidate.assert_not_awaited()
+    def test_redis_down_falls_back_to_database(self, db, fake_redis, capsys):
+        fake_redis.fail_with = redis.ConnectionError("down")
+        db.responses = [[("inception", 5, "wow")]]
 
-    def test_bulk_review_invalidates_each_affected_media(self, monkeypatch, invalidate):
-        monkeypatch.setattr(review_module, "submit_reviews_threaded", lambda *a: (3, {"suits", "skyfall"}))
+        reviewFactory.fetch_reviews("inception")
 
-        asyncio.run(reviewFactory.bulk_review("f.csv", user_id=1))
+        assert "NAME: inception" in capsys.readouterr().out
 
-        assert sorted(c.args[0] for c in invalidate.await_args_list) == ["skyfall", "suits"]
+    def test_negative_k_raises(self, db, fake_redis):
+        with pytest.raises(ValueError, match="non-negative"):
+            reviewFactory.fetch_reviews("x", -1)
 
-    def test_bulk_review_forwards_file_user_and_workers(self, monkeypatch, invalidate):
-        submit = MagicMock(return_value=(1, {"a"}))
-        monkeypatch.setattr(review_module, "submit_reviews_threaded", submit)
+    def test_invalidate_removes_only_that_media(self, fake_redis):
+        for key in ("reviews:inception:None", "reviews:inception:3", "reviews:titanic:None"):
+            fake_redis.set(key, "[]")
 
-        asyncio.run(reviewFactory.bulk_review("f.csv", user_id=9, workers=2))
+        invalidate_reviews_cache("Inception")
 
-        submit.assert_called_once_with("f.csv", 9, 2)
+        assert list(fake_redis.data) == ["reviews:titanic:None"]
 
-    def test_bulk_review_prints_summary(self, monkeypatch, invalidate, capsys):
-        monkeypatch.setattr(review_module, "submit_reviews_threaded", lambda *a: (150, {"a"}))
+    def test_invalidate_with_redis_down_does_not_raise(self, fake_redis):
+        fake_redis.fail_with = redis.ConnectionError("down")
 
-        asyncio.run(reviewFactory.bulk_review("f.csv", user_id=9, workers=4))
+        invalidate_reviews_cache("inception")
 
-        assert capsys.readouterr().out == "Successfully processed 150 reviews for user 9 using 4 workers\n"
 
+@pytest.mark.advanced
+class TestReviewCommands:
+    def test_add_review_invalidates_stale_cache(self, db, fake_redis):
+        db.responder = review_responder({12: "inception"})
+        fake_redis.set("reviews:inception:None", "[]")
 
-class TestFetchReviews:
-    def test_fetch_reviews_negative_k_raises_value_error(self):
-        with pytest.raises(ValueError, match="k must be non-negative"):
-            asyncio.run(reviewFactory.fetch_reviews("suits", -1))
+        reviewFactory.addReview(1, 12, 5, "great")
 
-    def test_fetch_reviews_cache_hit_prints_cached_rows_without_db(self, fake_redis, use_fake_pool, fake_conn, capsys):
-        use_fake_pool(review_module)
-        fake_redis.get.return_value = json.dumps([["suits", 5, "Sharp"]])
+        assert fake_redis.data == {}
 
-        asyncio.run(reviewFactory.fetch_reviews("suits", 2))
+    def test_bulk_review_invalidates_each_affected_media(self, fake_redis, monkeypatch, capsys):
+        monkeypatch.setattr(review_module, "submit_reviews_threaded", lambda f, u, w: (3, {"a", "b"}))
+        for key in ("reviews:a:None", "reviews:b:5", "reviews:c:None"):
+            fake_redis.set(key, "[]")
 
-        assert capsys.readouterr().out.splitlines() == [
-            "CACHE HIT: Fetching from Redis",
-            "NAME: suits | Rating: 5 | Comment: Sharp",
-        ]
-        fake_conn.execute.assert_not_awaited()
+        reviewFactory.bulk_review("r.csv", user_id=1, workers=2)
 
-    def test_fetch_reviews_cache_key_includes_lowercased_name_and_k(self, fake_redis, use_fake_pool):
-        use_fake_pool(review_module)
-
-        asyncio.run(reviewFactory.fetch_reviews("Suits", 3))
-
-        fake_redis.get.assert_awaited_once_with("reviews:suits:3")
-
-    def test_fetch_reviews_cache_miss_queries_db_with_name_and_limit(self, fake_redis, use_fake_pool, fake_conn):
-        use_fake_pool(review_module)
-
-        asyncio.run(reviewFactory.fetch_reviews("suits", 3))
-
-        assert fake_conn.execute.await_args.args[1] == ("suits", 3)
-
-    def test_fetch_reviews_cache_miss_stores_rows_with_ttl(self, fake_redis, use_fake_pool, fake_conn, make_cursor):
-        use_fake_pool(review_module)
-        fake_conn.execute.return_value = make_cursor([("suits", 4, "Good")])
-
-        asyncio.run(reviewFactory.fetch_reviews("suits", None))
-
-        fake_redis.set.assert_awaited_once_with(
-            "reviews:suits:None", json.dumps([["suits", 4, "Good"]]), ex=review_module.CACHE_TTL
-        )
-
-    def test_fetch_reviews_redis_read_error_falls_back_to_db(
-        self, fake_redis, use_fake_pool, fake_conn, make_cursor, capsys
-    ):
-        use_fake_pool(review_module)
-        fake_redis.get.side_effect = redis.exceptions.ConnectionError("down")
-        fake_conn.execute.return_value = make_cursor([("suits", 4, "Good")])
-
-        asyncio.run(reviewFactory.fetch_reviews("suits"))
-
-        assert capsys.readouterr().out.splitlines()[-1] == "NAME: suits | Rating: 4 | Comment: Good"
-
-    def test_fetch_reviews_redis_write_error_still_prints_rows(
-        self, fake_redis, use_fake_pool, fake_conn, make_cursor, capsys
-    ):
-        use_fake_pool(review_module)
-        fake_redis.set.side_effect = redis.exceptions.ConnectionError("down")
-        fake_conn.execute.return_value = make_cursor([("suits", 4, "Good")])
-
-        asyncio.run(reviewFactory.fetch_reviews("suits"))
-
-        assert capsys.readouterr().out.splitlines()[-1] == "NAME: suits | Rating: 4 | Comment: Good"
-
-    def test_fetch_reviews_no_rows_prints_not_found(self, fake_redis, use_fake_pool, capsys):
-        use_fake_pool(review_module)
-
-        asyncio.run(reviewFactory.fetch_reviews("ghost"))
-
-        assert capsys.readouterr().out.splitlines()[-1] == "No reviews found for ghost"
-
-    @pytest.mark.xfail(
-        reason="BUG: the cache key lowercases the media name but the SQL query does not, "
-        "so 'Suits' misses the DB row 'suits' and caches an empty result under 'suits'",
-    )
-    def test_fetch_reviews_mixed_case_name_queries_lowercased_name(self, fake_redis, use_fake_pool, fake_conn):
-        use_fake_pool(review_module)
-
-        asyncio.run(reviewFactory.fetch_reviews("Suits", 3))
-
-        assert fake_conn.execute.await_args.args[1] == ("suits", 3)
-
-
-class TestInvalidateReviewsCache:
-    @pytest.fixture
-    def cache_client(self, monkeypatch):
-        client = MagicMock(name="redis_client")
-        client.delete = AsyncMock()
-        monkeypatch.setattr(redis_cache, "redis_client", client)
-        return client
-
-    @staticmethod
-    def scan_returning(keys):
-        async def _scan(match):
-            for key in keys:
-                yield key
-
-        return MagicMock(side_effect=_scan)
-
-    def test_invalidate_reviews_cache_deletes_all_matching_keys(self, cache_client):
-        cache_client.scan_iter = self.scan_returning(["reviews:suits:None", "reviews:suits:3"])
-
-        asyncio.run(redis_cache.invalidate_reviews_cache("Suits"))
-
-        cache_client.delete.assert_awaited_once_with("reviews:suits:None", "reviews:suits:3")
-
-    def test_invalidate_reviews_cache_scans_lowercased_pattern(self, cache_client):
-        cache_client.scan_iter = self.scan_returning([])
-
-        asyncio.run(redis_cache.invalidate_reviews_cache("Suits"))
-
-        cache_client.scan_iter.assert_called_once_with(match="reviews:suits:*")
-
-    def test_invalidate_reviews_cache_no_keys_skips_delete(self, cache_client):
-        cache_client.scan_iter = self.scan_returning([])
-
-        asyncio.run(redis_cache.invalidate_reviews_cache("suits"))
-
-        cache_client.delete.assert_not_awaited()
-
-    def test_invalidate_reviews_cache_redis_error_is_swallowed(self, cache_client, caplog):
-        cache_client.scan_iter = self.scan_returning(["k"])
-        cache_client.delete.side_effect = redis.exceptions.ConnectionError("down")
-
-        asyncio.run(redis_cache.invalidate_reviews_cache("suits"))
-
-        assert "CACHE INVALIDATION FAILED" in caplog.text
+        assert list(fake_redis.data) == ["reviews:c:None"]
+        assert "Successfully processed 3 reviews for user 1 using 2 workers" in capsys.readouterr().out

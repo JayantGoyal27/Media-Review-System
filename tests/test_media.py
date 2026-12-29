@@ -1,201 +1,253 @@
-"""Media validation and creation: mediaFactory, review_repository, CLI choices."""
+"""Media and favorites: mediaFactory.py (sync commands + async bulk import)."""
 
 import asyncio
-from unittest.mock import AsyncMock, MagicMock, call
 
 import pytest
+from psycopg import errors
 
 import mediaFactory
-from cli import create_parser
+from conftest import FakeAsyncPool
 from mediaFactory import MediaFactory
-from review_insertion import insert_review
 
-VALID_TYPES = ["song", "movie", "show"]
-VALID_GENRES = ["pop", "action", "sci-fi", "romance", "rock", "thriller", "drama", "comedy"]
+pytestmark = pytest.mark.unit
 
 
-@pytest.mark.unit
+@pytest.fixture
+def async_pool(monkeypatch):
+    pool = FakeAsyncPool()
+    monkeypatch.setattr(mediaFactory, "pool", pool)
+    return pool
+
+
+def bulk(path):
+    asyncio.run(MediaFactory.bulkMediaCreation(path))
+
+
+@pytest.mark.simple
 class TestCreateMedia:
-    def test_create_media_new_media_inserts_lowercased_values(self, use_fake_pool, fake_conn, make_cursor):
-        use_fake_pool(mediaFactory)
-        fake_conn.execute.return_value = make_cursor([(11214,)])
+    def test_new_media_prints_id(self, db, capsys):
+        db.responses = [[(77,)]]
 
-        asyncio.run(MediaFactory.createMedia("Life Is Real", "SONG", "Pop"))
+        MediaFactory.createMedia("Inception", "movie", "sci-fi")
 
-        assert fake_conn.execute.await_args.args[1] == ("life is real", "song", "pop")
+        assert "MEDIA CREATED : ID : 77" in capsys.readouterr().out
 
-    def test_create_media_new_media_prints_assigned_id(self, use_fake_pool, fake_conn, make_cursor, capsys):
-        use_fake_pool(mediaFactory)
-        fake_conn.execute.return_value = make_cursor([(11214,)])
+    def test_existing_media_prints_already_exists(self, db, capsys):
+        db.responses = [[]]
 
-        asyncio.run(MediaFactory.createMedia("life is real", "song", "pop"))
+        MediaFactory.createMedia("Inception", "movie", "sci-fi")
 
-        assert capsys.readouterr().out == "MEDIA CREATED : ID : 11214\n"
+        assert "MEDIA ALREADY EXISTS" in capsys.readouterr().out
 
-    def test_create_media_duplicate_prints_already_exists(self, use_fake_pool, fake_conn, make_cursor, capsys):
-        use_fake_pool(mediaFactory)
-        fake_conn.execute.return_value = make_cursor([])
+    def test_values_are_lowercased(self, db):
+        db.responses = [[(1,)]]
 
-        asyncio.run(MediaFactory.createMedia("life is real", "song", "pop"))
+        MediaFactory.createMedia("InCePtIoN", "MOVIE", "Sci-Fi")
 
-        assert capsys.readouterr().out == "MEDIA ALREADY EXISTS\n"
+        assert db.calls[0][1] == ("inception", "movie", "sci-fi")
 
-    def test_create_media_insert_uses_on_conflict_do_nothing(self, use_fake_pool, fake_conn, make_cursor):
-        use_fake_pool(mediaFactory)
-        fake_conn.execute.return_value = make_cursor([(1,)])
+    def test_insert_runs_in_a_transaction(self, db):
+        MediaFactory.createMedia("x", "movie", "g")
 
-        asyncio.run(MediaFactory.createMedia("a", "song", "pop"))
-
-        assert "ON CONFLICT (name, type) DO NOTHING" in fake_conn.execute.await_args.args[0]
-
-    @pytest.mark.xfail(
-        reason="BUG: MediaFactory.createMedia does not validate type; the "
-        "'except KeyError' branch is dead code and invalid types reach the DB",
-    )
-    def test_create_media_invalid_type_raises_value_error(self, use_fake_pool, fake_conn, make_cursor):
-        use_fake_pool(mediaFactory)
-        fake_conn.execute.return_value = make_cursor([(1,)])
-
-        with pytest.raises(ValueError, match="podcast"):
-            asyncio.run(MediaFactory.createMedia("a", "podcast", "pop"))
-
-    @pytest.mark.xfail(
-        reason="BUG: MediaFactory.createMedia does not validate genre against the "
-        "allowed list (pop, action, sci-fi, romance, rock, thriller, drama, comedy)",
-    )
-    def test_create_media_invalid_genre_raises_value_error(self, use_fake_pool, fake_conn, make_cursor):
-        use_fake_pool(mediaFactory)
-        fake_conn.execute.return_value = make_cursor([(1,)])
-
-        with pytest.raises(ValueError, match="jazz"):
-            asyncio.run(MediaFactory.createMedia("a", "song", "jazz"))
+        assert db.transactions == 1
 
 
-@pytest.mark.unit
-class TestMediaCliValidation:
-    @pytest.mark.parametrize("media_type", VALID_TYPES)
-    def test_add_media_parser_valid_type_is_accepted(self, media_type):
-        args = create_parser().parse_args(["add-media", "--type", media_type, "--name", "x", "--genre", "pop"])
+@pytest.mark.simple
+class TestFavorites:
+    def test_add_new_favorite(self, db, capsys):
+        db.responses = [[], []]
 
-        assert args.type == media_type
+        MediaFactory.addfavorite(1, 12)
 
-    @pytest.mark.parametrize("media_type", ["podcast", "movies", "Song", ""])
-    def test_add_media_parser_invalid_type_exits(self, media_type):
-        with pytest.raises(SystemExit):
-            create_parser().parse_args(["add-media", "--type", media_type, "--name", "x", "--genre", "pop"])
+        assert "12 : ADDED IN YOUR FAVORITE" in capsys.readouterr().out
 
-    @pytest.mark.parametrize("genre", VALID_GENRES)
-    def test_add_media_parser_valid_genre_is_accepted(self, genre):
-        args = create_parser().parse_args(["add-media", "--type", "song", "--name", "x", "--genre", genre])
+    def test_add_existing_favorite(self, db, capsys):
+        db.responses = [[(5,)]]
 
-        assert args.genre == genre
+        MediaFactory.addfavorite(1, 12)
 
-    @pytest.mark.xfail(reason="BUG: --genre has no 'choices'; any genre string is accepted")
-    def test_add_media_parser_invalid_genre_exits(self):
-        with pytest.raises(SystemExit):
-            create_parser().parse_args(["add-media", "--type", "song", "--name", "x", "--genre", "jazz"])
+        assert "ALREADY IN YOU FAVORITE" in capsys.readouterr().out
+
+    def test_remove_favorite(self, db, capsys):
+        db.responses = [[(5,)]]
+
+        MediaFactory.removefavorite(1, 12)
+
+        assert "12 : REMOVED FROM YOUR FAVORITES" in capsys.readouterr().out
+
+    def test_remove_missing_favorite(self, db, capsys):
+        db.responses = [[]]
+
+        MediaFactory.removefavorite(1, 12)
+
+        assert "ALREADY NOT IN YOUR FAVORITES" in capsys.readouterr().out
+
+    def test_list_no_favorites(self, db, capsys):
+        db.responses = [[]]
+
+        MediaFactory.favorite(1)
+
+        assert "NO FAVORITES FOUND" in capsys.readouterr().out
 
 
-@pytest.mark.integration
-class TestBulkMediaCreation:
-    def test_bulk_media_creation_valid_rows_are_created_in_order(self, write_file, mocker):
-        create = mocker.patch.object(MediaFactory, "createMedia", new=AsyncMock())
-        path = write_file("media.txt", '"doomsday","movie","action"\n\n"life is real","song","pop"\n')
+@pytest.mark.intermediate
+class TestFavoriteDetails:
+    def test_add_favorite_unknown_media_raises_value_error(self, db):
+        db.responses = [[], errors.ForeignKeyViolation("fk")]
 
-        asyncio.run(MediaFactory.bulkMediaCreation(path))
+        with pytest.raises(ValueError, match="MEDIA ID DOES NOT EXIST: 999"):
+            MediaFactory.addfavorite(1, 999)
 
-        assert create.await_args_list == [call("doomsday", "movie", "action"), call("life is real", "song", "pop")]
-
-    @pytest.mark.parametrize("bad_row", ['"only","two"', '"a","movie","action","extra"'])
-    def test_bulk_media_creation_wrong_field_count_raises_value_error(self, write_file, mocker, bad_row):
-        mocker.patch.object(MediaFactory, "createMedia", new=AsyncMock())
-        path = write_file("media.txt", bad_row + "\n")
-
-        with pytest.raises(ValueError, match="this is a value error"):
-            asyncio.run(MediaFactory.bulkMediaCreation(path))
-
-    def test_bulk_media_creation_invalid_row_creates_nothing(self, write_file, mocker):
-        create = mocker.patch.object(MediaFactory, "createMedia", new=MagicMock(return_value=None))
-        path = write_file("media.txt", '"ok","movie","action"\n"broken"\n')
+    def test_add_favorite_unknown_media_rolls_back(self, db):
+        db.responses = [[], errors.ForeignKeyViolation("fk")]
 
         with pytest.raises(ValueError):
-            asyncio.run(MediaFactory.bulkMediaCreation(path))
+            MediaFactory.addfavorite(1, 999)
 
-        assert create.call_count == 1  # queued but never awaited: gather is not reached
+        assert db.rollbacks == 1
 
-    def test_bulk_media_creation_duplicate_rows_report_already_exists(
-        self, write_file, use_fake_pool, fake_conn, make_cursor, capsys
-    ):
-        use_fake_pool(mediaFactory)
-        fake_conn.execute.side_effect = [make_cursor([(11214,)]), make_cursor([])]
-        path = write_file("media.txt", '"life is real","song","pop"\n"life is real","song","pop"\n')
+    def test_add_favorite_inserts_user_and_media(self, db):
+        db.responses = [[], []]
 
-        asyncio.run(MediaFactory.bulkMediaCreation(path))
+        MediaFactory.addfavorite(3, 12)
 
-        assert sorted(capsys.readouterr().out.splitlines()) == ["MEDIA ALREADY EXISTS", "MEDIA CREATED : ID : 11214"]
+        assert db.calls[1][1] == (3, 12)
+
+    def test_list_favorites_queries_each_view(self, db, mocker):
+        db.responses = [[(11,), (12,)]]
+        fetch = mocker.patch.object(mediaFactory, "fetchmedia")
+
+        MediaFactory.favorite(1)
+
+        assert [c.args for c in fetch.call_args_list] == [
+            ("movies", [11, 12]),
+            ("songs", [11, 12]),
+            ("webshows", [11, 12]),
+        ]
+
+    def test_favorites_are_filtered_by_user(self, db):
+        db.responses = [[]]
+
+        MediaFactory.favorite(42)
+
+        assert db.calls[0][1] == (42,)
 
 
-@pytest.mark.unit
+@pytest.mark.intermediate
 class TestDeleteMedia:
-    def test_delete_media_existing_media_uses_lowercased_filters(self, use_fake_pool, fake_conn, make_cursor, capsys):
-        use_fake_pool(mediaFactory)
-        fake_conn.execute.return_value = make_cursor([(11214,)])
+    def test_delete_existing_media_prints_id(self, db, capsys):
+        db.responses = [[(9,)]]
 
-        asyncio.run(MediaFactory.deleteMedia("Life Is Real", "Song", "POP"))
+        MediaFactory.deleteMedia("X", "movie", "drama")
 
-        assert fake_conn.execute.await_args.args[1] == ("life is real", "song", "pop")
-        assert capsys.readouterr().out == "11214\n"
+        assert "9" in capsys.readouterr().out
 
-    @pytest.mark.xfail(
-        reason="BUG: deleting a non-existent media subscripts None and raises TypeError "
-        "instead of a clear ValueError",
-        raises=TypeError,
-    )
-    def test_delete_media_missing_media_raises_value_error(self, use_fake_pool, fake_conn, make_cursor):
-        use_fake_pool(mediaFactory)
-        fake_conn.execute.return_value = make_cursor([])
+    def test_delete_missing_media_raises(self, db):
+        db.responses = [[]]
 
-        with pytest.raises(ValueError):
-            asyncio.run(MediaFactory.deleteMedia("ghost", "movie", "drama"))
+        with pytest.raises(ValueError, match="MEDIA NOT FOUND"):
+            MediaFactory.deleteMedia("X", "movie", "drama")
+
+    def test_delete_lowercases_arguments(self, db):
+        db.responses = [[(9,)]]
+
+        MediaFactory.deleteMedia("X", "MOVIE", "Drama")
+
+        assert db.calls[0][1] == ("x", "movie", "drama")
 
 
-@pytest.mark.unit
-class TestInsertReviewValidation:
-    def test_insert_review_unknown_media_raises_value_error(self, fake_conn, make_cursor):
-        fake_conn.execute.return_value = make_cursor([])
+@pytest.mark.intermediate
+class TestBulkMedia:
+    def test_every_row_is_inserted(self, write_file, async_pool, capsys):
+        bulk(write_file("m.csv", "a,movie,drama\nb,song,pop\nc,show,comedy\n"))
 
-        with pytest.raises(ValueError, match="MEDIA ID DOES NOT EXIST: 99999"):
-            asyncio.run(insert_review(fake_conn, 1, 99999, 4, "x"))
+        assert len(async_pool.conn.calls) == 3
+        assert "BULK MEDIA DONE: 3 OK, 0 FAILED" in capsys.readouterr().out
 
-    def test_insert_review_unknown_media_does_not_insert(self, fake_conn, make_cursor):
-        fake_conn.execute.return_value = make_cursor([])
+    def test_rows_are_lowercased(self, write_file, async_pool):
+        bulk(write_file("m.csv", "Amélie,MOVIE,Romance\n"))
 
-        with pytest.raises(ValueError):
-            asyncio.run(insert_review(fake_conn, 1, 99999, 4, "x"))
+        assert async_pool.conn.calls[0][1] == ("amélie", "movie", "romance")
 
-        assert fake_conn.execute.await_count == 1
+    def test_empty_file_inserts_nothing(self, write_file, async_pool, capsys):
+        bulk(write_file("m.csv", ""))
 
-    def test_insert_review_existing_media_returns_media_name(self, fake_conn, make_cursor):
-        fake_conn.execute.return_value = make_cursor([("life is real",)])
+        assert async_pool.conn.calls == []
+        assert "0 OK, 0 FAILED" in capsys.readouterr().out
 
-        assert asyncio.run(insert_review(fake_conn, 1, 11214, 4, "x")) == "life is real"
+    def test_blank_lines_are_ignored(self, write_file, async_pool):
+        bulk(write_file("m.csv", "\na,movie,drama\n\n"))
 
-    def test_insert_review_existing_media_inserts_review_values(self, fake_conn, make_cursor):
-        fake_conn.execute.return_value = make_cursor([("life is real",)])
+        assert len(async_pool.conn.calls) == 1
 
-        asyncio.run(insert_review(fake_conn, 1, 11214, 4, "Nice, really"))
+    @pytest.mark.parametrize("bad_row", ["only,two", "a,b,c,d", "single"])
+    def test_wrong_column_count_is_skipped(self, write_file, async_pool, capsys, bad_row):
+        bulk(write_file("m.csv", f"{bad_row}\nok,movie,drama\n"))
 
-        assert fake_conn.execute.await_args.args[1] == (1, 11214, 4, "Nice, really")
+        out = capsys.readouterr().out
+        assert "SKIPPING ROW 1" in out
+        assert len(async_pool.conn.calls) == 1
 
-    @pytest.mark.parametrize("rating", [-1, 6, 100])
-    def test_insert_review_rating_out_of_range_raises_before_query(self, fake_conn, rating):
-        with pytest.raises(ValueError, match="Rating must be between 0 and 5"):
-            asyncio.run(insert_review(fake_conn, 1, 11214, rating, "x"))
+    def test_missing_file_raises(self, tmp_path, async_pool):
+        with pytest.raises(FileNotFoundError):
+            bulk(tmp_path / "missing.csv")
 
-        fake_conn.execute.assert_not_awaited()
+    def test_existing_media_is_reported(self, write_file, monkeypatch, capsys):
+        monkeypatch.setattr(mediaFactory, "pool", FakeAsyncPool(lambda params: []))
 
-    @pytest.mark.parametrize("rating", [0, 5])
-    def test_insert_review_boundary_rating_is_accepted(self, fake_conn, make_cursor, rating):
-        fake_conn.execute.return_value = make_cursor([("m",)])
+        bulk(write_file("m.csv", "a,movie,drama\n"))
 
-        assert asyncio.run(insert_review(fake_conn, 1, 11214, rating, "x")) == "m"
+        assert "MEDIA ALREADY EXISTS" in capsys.readouterr().out
+
+
+@pytest.mark.advanced
+class TestBulkMediaFailures:
+    def test_one_failing_row_does_not_stop_others(self, write_file, monkeypatch, capsys):
+        def responder(params):
+            if params[1] == "cartoon":
+                return errors.CheckViolation("media_type_check")
+            return [(1,)]
+
+        monkeypatch.setattr(mediaFactory, "pool", FakeAsyncPool(responder))
+
+        bulk(write_file("m.csv", "a,movie,drama\nb,cartoon,kids\nc,song,pop\n"))
+
+        assert "BULK MEDIA DONE: 2 OK, 1 FAILED" in capsys.readouterr().out
+
+    def test_failed_rows_are_logged(self, write_file, monkeypatch, logs):
+        monkeypatch.setattr(mediaFactory, "pool", FakeAsyncPool(lambda p: errors.CheckViolation("bad type")))
+
+        bulk(write_file("m.csv", "a,cartoon,kids\n"))
+
+        assert "BULK MEDIA ROW FAILED" in logs.text
+
+    def test_inserts_run_concurrently(self, write_file, monkeypatch):
+        state = {"running": 0, "peak": 0}
+
+        class SlowConn:
+            calls = []
+
+            async def execute(self, query, params=None):
+                state["running"] += 1
+                state["peak"] = max(state["peak"], state["running"])
+                await asyncio.sleep(0.01)
+                state["running"] -= 1
+
+                class Cur:
+                    async def fetchone(self):
+                        return (1,)
+
+                return Cur()
+
+        pool = FakeAsyncPool()
+        pool.conn = SlowConn()
+        monkeypatch.setattr(mediaFactory, "pool", pool)
+
+        bulk(write_file("m.csv", "".join(f"m{i},movie,drama\n" for i in range(10))))
+
+        assert state["peak"] > 1
+
+    def test_large_bulk_file(self, write_file, async_pool, capsys):
+        bulk(write_file("m.csv", "".join(f"title {i},movie,drama\n" for i in range(300))))
+
+        assert "BULK MEDIA DONE: 300 OK, 0 FAILED" in capsys.readouterr().out

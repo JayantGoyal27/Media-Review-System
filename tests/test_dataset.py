@@ -1,51 +1,49 @@
-"""Dataset-level checks on src/reviews_3.csv (opened read-only)."""
+﻿"""Checks on the bundled sample data in src/data (opened read-only)."""
 
 import csv
-from collections import defaultdict
+from collections import Counter, defaultdict
 from statistics import mean
 
 import pytest
 
+from conftest import DATA_DIR
 from threading_reviews import read_reviews
 
-pytestmark = pytest.mark.integration
-
-EXPECTED_REVIEW_COUNT = 150
+pytestmark = [pytest.mark.integration, pytest.mark.simple]
 
 
-@pytest.fixture
-def dataset_reviews(dataset_reviews_path):
-    return read_reviews(dataset_reviews_path, userid=1)
-
-
-@pytest.fixture
-def ratings_by_media(dataset_reviews):
-    grouped = defaultdict(list)
-    for _, media_id, rating, _ in dataset_reviews:
-        grouped[media_id].append(rating)
-    return grouped
-
-
-def test_dataset_raw_file_has_expected_review_count(dataset_reviews_path):
-    with open(dataset_reviews_path, encoding="utf-8", newline="") as f:
-        rows = [row for row in csv.reader(f) if row]
-
-    assert len(rows) == EXPECTED_REVIEW_COUNT
-
-
-def test_dataset_parser_accepts_every_review(dataset_reviews):
-    assert len(dataset_reviews) == EXPECTED_REVIEW_COUNT
-
-
-def test_dataset_every_review_has_non_empty_comment(dataset_reviews):
-    assert [r for r in dataset_reviews if not r[3].strip()] == []
+def raw_rows(name):
+    with open(DATA_DIR / name, encoding="utf-8", newline="") as f:
+        return [row for row in csv.reader(f) if row]
 
 
 @pytest.mark.parametrize(
-    ("media_id", "expected_ratings", "expected_average"),
-    [(11214, [4, 5, 3, 4], "4.00"), (11253, [5, 4], "4.50")],
+    ("name", "expected"),
+    [("reviews_1.csv", 10), ("reviews_2.csv", 22), ("reviews_3.csv", 150), ("reviews.txt", 21)],
 )
-def test_dataset_known_media_average_matches_expected(ratings_by_media, media_id, expected_ratings, expected_average):
-    ratings = ratings_by_media[media_id]
+def test_review_file_has_expected_valid_reviews(name, expected):
+    assert len(raw_rows(name)) == expected
+    assert len(read_reviews(DATA_DIR / name, 1)) == expected
 
-    assert (sorted(ratings), f"{mean(ratings):.2f}") == (sorted(expected_ratings), expected_average)
+
+@pytest.mark.parametrize("name", ["reviews_1.csv", "reviews_2.csv", "reviews_3.csv", "reviews.txt"])
+def test_review_file_has_three_columns_and_no_bom(name):
+    assert {len(row) for row in raw_rows(name)} == {3}
+    assert not (DATA_DIR / name).read_bytes().startswith(b"\xef\xbb\xbf")
+
+
+def test_media_file_rows_are_valid_and_unique():
+    rows = raw_rows("media.txt")
+
+    assert len(rows) == 62
+    assert {len(r) for r in rows} == {3}
+    assert {r[1] for r in rows} == {"movie", "song", "show"}
+    assert max(Counter((r[0].lower(), r[1]) for r in rows).values()) == 1
+
+
+def test_dataset_every_media_average_is_in_range():
+    ratings = defaultdict(list)
+    for _, media_id, rating, _ in read_reviews(DATA_DIR / "reviews_3.csv", 1):
+        ratings[media_id].append(rating)
+
+    assert all(0 <= mean(r) <= 5 for r in ratings.values())

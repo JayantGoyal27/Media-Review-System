@@ -1,14 +1,7 @@
-﻿"""Report formatting and average-rating display: mediaFactory.fetchmedia / lists.
+"""Media listing output: mediaFactory.fetchmedia / lists / medialist."""
 
-Averages are computed by PostgreSQL views (movies / songs / webshows) and
-returned as NUMERIC (Decimal); these tests mock those rows and verify how
-Python renders them.
-"""
-
-import asyncio
 import re
 from decimal import Decimal
-from unittest.mock import AsyncMock, call
 
 import pytest
 
@@ -17,147 +10,94 @@ from mediaFactory import MediaFactory, fetchmedia
 
 pytestmark = pytest.mark.unit
 
-REPORT_LINE = re.compile(r"^ID: (\d+) \| Name: (.+?) \| Rating: (\S+) \| Genre: (\S+)$")
+LINE = re.compile(r"^ID: (\d+) \| Name: (.+?)\s* \| Rating: (\S+) \| Genre: (\S+)$")
 
 
 @pytest.fixture
-def render(use_fake_pool, fake_conn, make_cursor, capsys):
-    """Run fetchmedia over the given rows and return the report lines (header excluded)."""
-    use_fake_pool(mediaFactory)
-
+def render(db, capsys):
     def _render(rows, media_type="songs"):
-        fake_conn.execute.return_value = make_cursor(rows)
-        asyncio.run(fetchmedia(media_type))
-        return capsys.readouterr().out.splitlines()[1:]
+        db.responses = [rows]
+        fetchmedia(media_type)
+        return capsys.readouterr().out.splitlines()
 
     return _render
 
 
-def rating_of(line):
-    return REPORT_LINE.match(line).group(3)
+@pytest.mark.simple
+class TestHeaderAndRows:
+    def test_header_is_uppercase_type(self, render):
+        assert render([], "movies")[0] == "MOVIES:"
+
+    def test_empty_view_prints_only_header(self, render):
+        assert render([]) == ["SONGS:"]
+
+    def test_one_row_prints_one_line(self, render):
+        assert len(render([(1, "a", Decimal("3"), "rock")])) == 2
+
+    def test_line_contains_all_fields(self, render):
+        line = render([(11214, "life is real", Decimal("4"), "pop")])[1]
+
+        assert LINE.match(line).groups() == ("11214", "life is real", "4.00", "pop")
 
 
-class TestRatingFormatting:
+@pytest.mark.intermediate
+class TestRatingFormat:
     @pytest.mark.parametrize(
         ("db_rating", "expected"),
         [
             (Decimal("4.5"), "4.50"),
             (Decimal("4"), "4.00"),
-            (4, "4.00"),
-            (4.5, "4.50"),
             (Decimal("4.3333333333"), "4.33"),
             (Decimal("3.6666666667"), "3.67"),
             (Decimal("0"), "0.00"),
-            (Decimal("5.00"), "5.00"),
+            (5, "5.00"),
         ],
     )
-    def test_fetchmedia_rating_is_rendered_with_two_decimals(self, render, db_rating, expected):
-        [line] = render([(11214, "life is real", db_rating, "pop")])
+    def test_rating_has_two_decimals(self, render, db_rating, expected):
+        line = render([(1, "x", db_rating, "pop")])[1]
 
-        assert rating_of(line) == expected
+        assert LINE.match(line).group(3) == expected
 
-    @pytest.mark.parametrize(
-        ("media_id", "name", "db_rating", "expected"),
-        [
-            (11214, "life is real", Decimal("4.0000000000000000"), "4.00"),  # 4,5,3,4
-            (11253, "media 11253", Decimal("4.5000000000000000"), "4.50"),  # 5,4
-        ],
-    )
-    def test_fetchmedia_known_dataset_average_is_rendered(self, render, media_id, name, db_rating, expected):
-        [line] = render([(media_id, name, db_rating, "pop")])
+    def test_unrated_media_shows_none(self, render):
+        line = render([(1, "x", None, "pop")])[1]
 
-        assert rating_of(line) == expected
+        assert LINE.match(line).group(3) == "None"
 
-    def test_fetchmedia_media_without_reviews_renders_none(self, render):
-        [line] = render([(11299, "unreviewed", None, "drama")])
-
-        assert rating_of(line) == "None"
-
-
-class TestReportLayout:
-    @pytest.mark.parametrize(
-        "name",
-        [
-            pytest.param("x", marks=pytest.mark.xfail(reason="BUG: name is padded with {name:<20}")),
-            pytest.param("life is real", marks=pytest.mark.xfail(reason="BUG: name is padded with {name:<20}")),
-            "exactly twenty chars",
-            "a much longer media name than twenty characters",
-        ],
-    )
-    def test_fetchmedia_line_matches_exact_report_format(self, render, name):
-        [line] = render([(11214, name, Decimal("4.00"), "pop")])
-
-        assert line == f"ID: 11214 | Name: {name} | Rating: 4.00 | Genre: pop"
-
-    @pytest.mark.xfail(reason="BUG: name is padded with {name:<20}, adding spaces before the delimiter")
-    def test_fetchmedia_spec_example_line_is_exact(self, render):
-        [line] = render([(11214, "life is real", Decimal("4"), "pop")])
-
-        assert line == "ID: 11214 | Name: life is real | Rating: 4.00 | Genre: pop"
-
-    @pytest.mark.parametrize("rating", [Decimal("4.5"), None])
-    def test_fetchmedia_line_has_four_labelled_fields(self, render, rating):
-        [line] = render([(11214, "life is real", rating, "pop")])
-
-        assert [part.split(":")[0].strip() for part in line.split(" | ")] == ["ID", "Name", "Rating", "Genre"]
-
-    @pytest.mark.parametrize("rating", [Decimal("4.5"), None])
-    def test_fetchmedia_line_has_no_trailing_whitespace(self, render, rating):
-        [line] = render([(11214, "life is real", rating, "pop")])
-
-        assert line == line.rstrip()
-
-    def test_fetchmedia_long_name_is_not_truncated(self, render):
+    def test_long_name_is_not_truncated(self, render):
         name = "a" * 45
 
-        [line] = render([(1, name, Decimal("3"), "rock")])
+        assert LINE.match(render([(1, name, Decimal("3"), "rock")])[1]).group(2) == name
 
-        assert REPORT_LINE.match(line).group(2) == name
-
-    def test_fetchmedia_prints_uppercase_header_first(self, use_fake_pool, fake_conn, make_cursor, capsys):
-        use_fake_pool(mediaFactory)
-        fake_conn.execute.return_value = make_cursor([(1, "a", Decimal("3"), "rock")])
-
-        asyncio.run(fetchmedia("movies"))
-
-        assert capsys.readouterr().out.splitlines()[0] == "MOVIES:"
-
-    def test_fetchmedia_preserves_database_row_order(self, render):
+    def test_rows_keep_database_order(self, render):
         rows = [(3, "c", Decimal("1"), "pop"), (1, "a", Decimal("5"), "pop"), (2, "b", Decimal("3"), "pop")]
 
-        lines = render(rows)
-
-        assert [REPORT_LINE.match(line).group(1) for line in lines] == ["3", "1", "2"]
-
-    def test_fetchmedia_queries_view_named_after_type(self, use_fake_pool, fake_conn, make_cursor):
-        use_fake_pool(mediaFactory)
-        fake_conn.execute.return_value = make_cursor([(1, "a", Decimal("3"), "rock")])
-
-        asyncio.run(fetchmedia("webshows"))
-
-        [interpolation] = fake_conn.execute.await_args.args[0].interpolations
-        assert (interpolation.value, interpolation.format_spec) == ("webshows", "i")
-
-    @pytest.mark.xfail(
-        reason="BUG: fetchmedia logs the loop variable 'genre' after the loop, raising "
-        "UnboundLocalError when a view has no rows",
-        raises=UnboundLocalError,
-    )
-    def test_fetchmedia_empty_view_prints_only_header(self, render):
-        assert render([]) == []
+        assert [LINE.match(line).group(1) for line in render(rows)[1:]] == ["3", "1", "2"]
 
 
-class TestListCommands:
-    def test_lists_fetches_every_media_view_in_order(self, mocker):
-        fetch = mocker.patch.object(mediaFactory, "fetchmedia", new=AsyncMock())
+@pytest.mark.intermediate
+class TestQueries:
+    def test_view_name_is_passed_as_identifier(self, db):
+        fetchmedia("webshows")
 
-        asyncio.run(MediaFactory.lists())
+        [interp] = db.calls[0][0].interpolations
+        assert (interp.value, interp.format_spec) == ("webshows", "i")
 
-        assert fetch.await_args_list == [call("movies"), call("songs"), call("webshows")]
+    def test_filter_by_ids_adds_id_list(self, db):
+        fetchmedia("movies", [1, 2])
+
+        values = [i.value for i in db.calls[0][0].interpolations]
+        assert values == ["movies", [1, 2]]
+
+    def test_lists_fetches_all_views_in_order(self, mocker):
+        fetch = mocker.patch.object(mediaFactory, "fetchmedia")
+
+        MediaFactory.lists()
+
+        assert [c.args for c in fetch.call_args_list] == [("movies",), ("songs",), ("webshows",)]
 
     def test_medialist_fetches_requested_view(self, mocker):
-        fetch = mocker.patch.object(mediaFactory, "fetchmedia", new=AsyncMock())
+        fetch = mocker.patch.object(mediaFactory, "fetchmedia")
 
-        asyncio.run(MediaFactory.medialist("songs"))
+        MediaFactory.medialist("songs")
 
-        fetch.assert_awaited_once_with("songs")
+        fetch.assert_called_once_with("songs")

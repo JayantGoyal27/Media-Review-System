@@ -10,9 +10,11 @@ wheels/
 .venv
 ruff
 report
-tests
 !report/
 report/*
 !report/CLI_COMMANDS.md
 # Secrets
 .env
+
+# MkDocs build output
+site/

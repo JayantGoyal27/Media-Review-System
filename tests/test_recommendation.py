@@ -1,46 +1,43 @@
-"""Genre-based recommendations (recommendation.py)."""
+"""Genre-based recommendations: recommendation.py."""
 
-import asyncio
 from decimal import Decimal
 
 import pytest
 
-import recommendation
+from recommendation import recommend_by_genre, show_recommendations
 
 pytestmark = pytest.mark.unit
 
 
-@pytest.fixture
-def db(use_fake_pool, fake_conn):
-    use_fake_pool(recommendation)
-    return fake_conn
+@pytest.mark.simple
+def test_no_recommendations_message(db, capsys):
+    show_recommendations(1, 5)
+
+    assert "No recommendations available." in capsys.readouterr().out
 
 
-def test_recommend_by_genre_passes_user_twice_and_limit(db):
-    asyncio.run(recommendation.recommend_by_genre(1113, 5))
+@pytest.mark.intermediate
+def test_query_receives_user_twice_and_limit(db):
+    recommend_by_genre(9, 3)
 
-    assert db.execute.await_args.args[1] == (1113, 1113, 5)
-
-
-def test_show_recommendations_formats_each_row(db, make_cursor, capsys):
-    db.execute.return_value = make_cursor([(11214, "life is real", "song", "pop", Decimal("4.00"), Decimal("4.5"))])
-
-    asyncio.run(recommendation.show_recommendations(1113, 3))
-
-    assert capsys.readouterr().out.splitlines()[-1] == (
-        "ID: 11214 | Name: life is real | Type: song | Genre: pop | Rating: 4.00 | Genre Preference: 4.50"
-    )
+    assert db.calls[0][1] == (9, 9, 3)
 
 
-def test_show_recommendations_unrated_media_shows_not_rated(db, make_cursor, capsys):
-    db.execute.return_value = make_cursor([(1, "new", "movie", "drama", None, Decimal("4"))])
+@pytest.mark.intermediate
+def test_items_are_grouped_under_their_heading(db, capsys):
+    db.responses = [[(1, "dune", "movie", "sci-fi", Decimal("4.5"), Decimal("4.0")), (2, "hit", "song", "pop", None, None)]]
 
-    asyncio.run(recommendation.show_recommendations(1113))
+    show_recommendations(1, 5)
 
-    assert "Rating: Not rated |" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    movies, rest = out.split("========== SONGS ==========")
+    assert "Name: dune" in movies and "Name: hit" in rest
 
 
-def test_show_recommendations_no_rows_prints_message(db, capsys):
-    asyncio.run(recommendation.show_recommendations(1113))
+@pytest.mark.intermediate
+def test_missing_values_show_placeholders(db, capsys):
+    db.responses = [[(2, "hit", "song", "pop", None, None)]]
 
-    assert capsys.readouterr().out == "No genre-based recommendations available.\n"
+    show_recommendations(1, 5)
+
+    assert "Rating: Not rated | Genre Preference: N/A" in capsys.readouterr().out

@@ -1,100 +1,179 @@
-"""Threaded bulk import: batching, worker pools, and end-to-end import with a fake DB."""
+﻿"""Multithreaded bulk review import: create_batches, process_review_batch, submit_reviews_threaded."""
 
-import asyncio
+import threading
 
 import pytest
 
 import threading_reviews
+from conftest import review_responder
 from threading_reviews import create_batches, process_review_batch, submit_reviews_threaded
 
-
-@pytest.fixture
-def worker_pool(monkeypatch, fake_pool):
-    monkeypatch.setattr(threading_reviews, "create_pool", lambda: fake_pool)
-    return fake_pool
+KNOWN = {11212: "song a", 11213: "song b", 11214: "song c", 11215: "song d"}
 
 
 @pytest.mark.unit
+@pytest.mark.simple
 class TestCreateBatches:
-    @pytest.mark.parametrize(
-        ("items", "workers", "expected"),
-        [
-            ([1, 2, 3, 4, 5], 2, [[1, 3, 5], [2, 4]]),
-            ([1, 2, 3], 1, [[1, 2, 3]]),
-            ([1, 2], 4, [[1], [2]]),
-            ([], 3, []),
-        ],
-        ids=["round-robin", "single-worker", "more-workers-than-items", "empty"],
-    )
-    def test_create_batches_distributes_round_robin_without_empty_batches(self, items, workers, expected):
-        assert create_batches(items, workers) == expected
+    def test_reviews_are_split_round_robin(self):
+        assert create_batches([1, 2, 3, 4, 5], 2) == [[1, 3, 5], [2, 4]]
 
-    def test_create_batches_keeps_every_review_exactly_once(self):
-        items = list(range(151))
+    def test_one_worker_gets_everything(self):
+        assert create_batches([1, 2, 3], 1) == [[1, 2, 3]]
 
-        batches = create_batches(items, 4)
+    def test_more_workers_than_reviews_skips_empty_batches(self):
+        assert create_batches([1, 2], 5) == [[1], [2]]
 
-        assert sorted(x for batch in batches for x in batch) == items
+    def test_empty_list_gives_no_batches(self):
+        assert create_batches([], 4) == []
 
+    def test_every_review_is_in_exactly_one_batch(self):
+        reviews = list(range(23))
 
-@pytest.mark.unit
-class TestProcessReviewBatch:
-    def test_process_review_batch_returns_affected_media_names(self, worker_pool, fake_conn, make_cursor):
-        fake_conn.execute.side_effect = lambda sql, params: make_cursor([(f"media {params[0]}",)])
+        batches = create_batches(reviews, 4)
 
-        result = asyncio.run(process_review_batch([(1, 11214, 4, "a"), (1, 11214, 5, "b"), (1, 11253, 5, "c")]))
-
-        assert result == {"media 11214", "media 11253"}
-
-    def test_process_review_batch_unknown_media_raises_value_error(self, worker_pool, fake_conn, make_cursor):
-        fake_conn.execute.return_value = make_cursor([])
-
-        with pytest.raises(ValueError, match="MEDIA ID DOES NOT EXIST: 99999"):
-            asyncio.run(process_review_batch([(1, 99999, 4, "a")]))
+        assert sorted(r for b in batches for r in b) == reviews
 
 
 @pytest.mark.unit
-class TestSubmitReviewsThreaded:
-    @pytest.mark.parametrize("workers", [0, -1])
-    def test_submit_reviews_threaded_non_positive_workers_raises_value_error(self, known_reviews_csv, workers):
-        with pytest.raises(ValueError, match="workers must be at least 1"):
-            submit_reviews_threaded(known_reviews_csv, 1, workers)
+@pytest.mark.advanced
+class TestProcessBatch:
+    def test_batch_saves_known_reviews(self, thread_connections):
+        thread_connections.responder = review_responder(KNOWN)
 
-    def test_submit_reviews_threaded_returns_count_and_union_of_media(self, known_reviews_csv, monkeypatch):
-        monkeypatch.setattr(threading_reviews, "worker", lambda batch: {f"m{r[1]}" for r in batch})
+        saved, media = process_review_batch([(1, 11212, 5, "a"), (1, 11213, 4, "b")])
 
-        result = submit_reviews_threaded(known_reviews_csv, 1, workers=3)
+        assert (saved, media) == (2, {"song a", "song b"})
 
-        assert result == (6, {"m11214", "m11253"})
+    def test_batch_uses_one_connection(self, thread_connections):
+        thread_connections.responder = review_responder(KNOWN)
 
-    def test_submit_reviews_threaded_sends_every_review_to_workers(self, known_reviews_csv, monkeypatch):
-        seen = []
-        monkeypatch.setattr(threading_reviews, "worker", lambda batch: seen.extend(batch) or set())
+        process_review_batch([(1, 11212, 5, "a"), (1, 11213, 4, "b")])
 
-        submit_reviews_threaded(known_reviews_csv, 42, workers=4)
+        assert len(thread_connections.created) == 1
 
-        assert sorted((r[0], r[1], r[2]) for r in seen) == sorted(
-            [(42, 11214, 4), (42, 11214, 5), (42, 11214, 3), (42, 11214, 4), (42, 11253, 5), (42, 11253, 4)]
-        )
+    def test_batch_connects_with_database_url(self, thread_connections):
+        process_review_batch([])
+
+        assert thread_connections.urls == [threading_reviews.DATABASE_URL]
+
+    def test_connection_is_closed_after_batch(self, thread_connections):
+        process_review_batch([])
+
+        assert thread_connections.created[0].closed
+
+    def test_unknown_media_row_is_skipped(self, thread_connections, logs):
+        thread_connections.responder = review_responder(KNOWN)
+
+        saved, media = process_review_batch([(1, 999, 5, "x"), (1, 11212, 4, "ok")])
+
+        assert (saved, media) == (1, {"song a"})
+        assert "REVIEW SKIPPED" in logs.text
+
+    def test_database_error_propagates_and_rolls_back(self, thread_connections):
+        import psycopg
+
+        thread_connections.responder = lambda q, p: psycopg.OperationalError("db down")
+
+        with pytest.raises(psycopg.OperationalError):
+            process_review_batch([(1, 11212, 5, "a")])
+
+        assert thread_connections.created[0].rollbacks == 1
+
+    def test_processed_row_logs_thread_name(self, thread_connections, logs):
+        thread_connections.responder = review_responder(KNOWN)
+
+        process_review_batch([(1, 11212, 5, "a")])
+
+        assert f"thread={threading.current_thread().name}" in logs.text
 
 
 @pytest.mark.integration
-class TestThreadedImportEndToEnd:
-    def test_submit_reviews_threaded_inserts_every_review_through_real_workers(
-        self, known_reviews_csv, worker_pool, fake_conn, make_cursor
-    ):
-        fake_conn.execute.side_effect = lambda sql, params: make_cursor([(f"media {params[0]}",)])
+@pytest.mark.advanced
+class TestSubmitReviews:
+    def test_workers_below_one_raises(self, write_file):
+        with pytest.raises(ValueError, match="workers"):
+            submit_reviews_threaded(write_file("r.csv", '1,1,"a"\n'), 1, workers=0)
 
-        count, media = submit_reviews_threaded(known_reviews_csv, 1, workers=2)
+    def test_empty_file_returns_zero_without_connecting(self, write_file, thread_connections):
+        result = submit_reviews_threaded(write_file("r.csv", ""), 1)
 
-        inserts = [c.args[1] for c in fake_conn.execute.call_args_list if "INSERT" in c.args[0]]
-        assert (count, media, len(inserts)) == (6, {"media 11214", "media 11253"}, 6)
+        assert result == (0, set())
+        assert thread_connections.created == []
 
-    def test_submit_reviews_threaded_unknown_media_propagates_value_error(
-        self, write_file, worker_pool, fake_conn, make_cursor
-    ):
-        fake_conn.execute.return_value = make_cursor([])
-        path = write_file("r.csv", '99999,4,"no such media"\n')
+    def test_missing_file_raises(self, tmp_path):
+        with pytest.raises(FileNotFoundError):
+            submit_reviews_threaded(tmp_path / "nope.csv", 1)
 
-        with pytest.raises(ValueError, match="MEDIA ID DOES NOT EXIST"):
-            submit_reviews_threaded(path, 1, workers=1)
+    def test_returns_saved_count_and_media_names(self, write_file, thread_connections):
+        thread_connections.responder = review_responder(KNOWN)
+        path = write_file("r.csv", '11212,5,"a"\n11213,4,"b"\n11214,3,"c"\n')
+
+        assert submit_reviews_threaded(path, 1, workers=2) == (3, {"song a", "song b", "song c"})
+
+    def test_saved_count_excludes_skipped_rows(self, write_file, thread_connections):
+        thread_connections.responder = review_responder(KNOWN)
+        path = write_file("r.csv", '11212,5,"a"\n999,4,"unknown"\n11213,9,"bad rating"\n')
+
+        saved, _ = submit_reviews_threaded(path, 1, workers=2)
+
+        assert saved == 1
+
+    def test_one_connection_per_non_empty_batch(self, write_file, thread_connections):
+        thread_connections.responder = review_responder(KNOWN)
+        path = write_file("r.csv", '11212,5,"a"\n11213,4,"b"\n')
+
+        submit_reviews_threaded(path, 1, workers=4)
+
+        assert len(thread_connections.created) == 2
+
+
+@pytest.mark.integration
+@pytest.mark.advanced
+class TestConcurrency:
+    def test_batches_run_on_worker_threads(self, write_file, monkeypatch):
+        names = set()
+
+        def fake_batch(reviews):
+            names.add(threading.current_thread().name)
+            return len(reviews), set()
+
+        monkeypatch.setattr(threading_reviews, "process_review_batch", fake_batch)
+        path = write_file("r.csv", "".join(f'{i},4,"x"\n' for i in range(8)))
+
+        submit_reviews_threaded(path, 1, workers=4)
+
+        assert names and all(n.startswith("ThreadPoolExecutor") for n in names)
+
+    def test_batches_overlap_in_time(self, write_file, monkeypatch):
+        # Every batch waits at the barrier: this only finishes if all 3 run at once.
+        barrier = threading.Barrier(3, timeout=5)
+
+        def fake_batch(reviews):
+            barrier.wait()
+            return len(reviews), set()
+
+        monkeypatch.setattr(threading_reviews, "process_review_batch", fake_batch)
+        path = write_file("r.csv", "".join(f'{i},4,"x"\n' for i in range(6)))
+
+        assert submit_reviews_threaded(path, 1, workers=3)[0] == 6
+
+    def test_error_in_one_thread_reaches_caller(self, write_file, monkeypatch):
+        def fake_batch(reviews):
+            if reviews[0][1] == 1:
+                raise RuntimeError("batch failed")
+            return len(reviews), set()
+
+        monkeypatch.setattr(threading_reviews, "process_review_batch", fake_batch)
+        path = write_file("r.csv", '0,4,"x"\n1,4,"x"\n')
+
+        with pytest.raises(RuntimeError, match="batch failed"):
+            submit_reviews_threaded(path, 1, workers=2)
+
+    def test_large_import_saves_every_row(self, write_file, thread_connections):
+        known = {m: f"media {m}" for m in range(100)}
+        thread_connections.responder = review_responder(known)
+        path = write_file("r.csv", "".join(f'{i % 100},{i % 6},"r{i}"\n' for i in range(500)))
+
+        saved, media = submit_reviews_threaded(path, 1, workers=4)
+
+        assert (saved, len(media)) == (500, 100)
