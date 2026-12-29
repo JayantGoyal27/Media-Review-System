@@ -1,4 +1,4 @@
-from cli import parse_args
+﻿from cli import parse_args
 from db import pool
 from mediaFactory import MediaFactory
 from reviewFactory import reviewFactory
@@ -11,32 +11,41 @@ import asyncio
 import selectors
 
 
-async def main():
+def create_event_loop():
+
+    return asyncio.SelectorEventLoop(
+        selectors.SelectSelector()
+    )
+
+
+async def run_bulk_media(file):
+    # Only bulk-media is async: rows are inserted concurrently through the async pool.
+    async with pool:
+        await MediaFactory.bulkMediaCreation(file)
+
+
+def main():
 
     args = parse_args()
+    profile = args.profile
 
     # LOGIN
     if args.command == "login":
-
-        async with pool:
-            logger.info("DATABASE CONNECTION ESTABLISHED")
-
-            await login()
+        login(profile)
         return
 
     # LOGOUT
     if args.command == "logout":
-
-        await logout()
+        logout(profile)
         return
 
     if args.command == "signup":
-        async with pool:
-            await signup()
-            print("PLEASE LOGIN")
+        signup()
+        print("PLEASE LOGIN")
         return
+
     # AUTHENTICATION CHECK
-    user_id = await validate_session()
+    user_id = validate_session(profile)
 
     if user_id is None:
 
@@ -48,120 +57,110 @@ async def main():
         return
 
     # EXECUTE PROTECTED COMMANDS
-    async with pool:   
-        logger.info("CONNECTION ESTABLISHED")
+    if args.command == "add-media":
 
-        if args.command == "add-media":
-
-            logger.info(
-                f"ADDING {args.name} : {args.type} : {args.genre}"
-            )
-
-            await MediaFactory.createMedia(
-                args.name,
-                args.type,
-                args.genre
-            )
-
-        elif args.command == "bulk-media":
-
-            logger.info(
-                f"ADDING EVERY ENTRY IN :{args.file}"
-            )
-
-            await MediaFactory.bulkMediaCreation(
-                args.file
-            )
-
-        elif args.command == "list-media":
-
-            logger.info(
-                f"FETCHING LIST OF {args.type}"
-            )
-
-            await MediaFactory.medialist(
-                args.type
-            )
-
-        elif args.command == "get-all-media":
-
-            logger.info("FETCHING ALL THE MEDIA")
-
-            await MediaFactory.lists()
-
-        elif args.command == "add-review":
-
-            logger.info("ADDING REVIEWS")
-
-            await reviewFactory.addReview(
-                user_id,
-                args.mid,
-                args.rating,
-                args.comment
-            )
-
-        elif args.command == "bulk-reviews":
-
-            await reviewFactory.bulk_review(
-                args.file,
-                user_id=user_id,
-                workers=args.workers
-            )
-
-        elif args.command == "list-reviews":
-
-            logger.info("FETCHING REVIEWS")
-
-            await reviewFactory.fetch_reviews(
-                args.name,
-                args.k
-            )
-
-        elif args.command == "recommend":
-
-            if args.top < 1:
-                logger.error(
-                    "--top must be a positive integer"
-                )
-                raise ValueError(
-                    "--top must be a positive integer"
-                )
-
-            await show_recommendations(
-                userid=user_id,
-                k=args.top
-            )
-
-        elif args.command == "favorite":
-            await MediaFactory.favorite(
-                userid=user_id
-            )
-
-        elif args.command == "addfavorite":
-            await MediaFactory.addfavorite(
-                userid=user_id,
-                mid=args.mid
-            )
-
-        elif args.command == "removeFavorite":
-            await MediaFactory.removefavorite(
-                userid=user_id,
-                mid=args.mid
-            )
-
-        elif args.command == "notification":
-            await fetchNotification(
-                userid=user_id,
-                mediaid=args.mid
+        logger.info(
+            f"ADDING {args.name} : {args.type} : {args.genre}"
         )
-        logger.info("CONNECTION ENDED")
 
+        MediaFactory.createMedia(
+            args.name,
+            args.type,
+            args.genre
+        )
 
-def create_event_loop():
+    elif args.command == "bulk-media":
 
-    return asyncio.SelectorEventLoop(
-        selectors.SelectSelector()
-    )
+        logger.info(
+            f"ADDING EVERY ENTRY IN :{args.file}"
+        )
+
+        asyncio.run(
+            run_bulk_media(args.file),
+            loop_factory=create_event_loop
+        )
+
+    elif args.command == "list-media":
+
+        logger.info(
+            f"FETCHING LIST OF {args.type}"
+        )
+
+        MediaFactory.medialist(
+            args.type
+        )
+
+    elif args.command == "get-all-media":
+
+        logger.info("FETCHING ALL THE MEDIA")
+
+        MediaFactory.lists()
+
+    elif args.command == "add-review":
+
+        logger.info("ADDING REVIEWS")
+
+        reviewFactory.addReview(
+            user_id,
+            args.mid,
+            args.rating,
+            args.comment
+        )
+
+    elif args.command == "bulk-reviews":
+
+        reviewFactory.bulk_review(
+            args.file,
+            user_id=user_id,
+            workers=args.workers
+        )
+
+    elif args.command == "list-reviews":
+
+        logger.info("FETCHING REVIEWS")
+
+        reviewFactory.fetch_reviews(
+            args.name,
+            args.k
+        )
+
+    elif args.command == "recommend":
+
+        if args.top < 1:
+            logger.error(
+                "--top must be a positive integer"
+            )
+            raise ValueError(
+                "--top must be a positive integer"
+            )
+
+        show_recommendations(
+            userid=user_id,
+            k=args.top
+        )
+
+    elif args.command == "favorite":
+        MediaFactory.favorite(
+            userid=user_id
+        )
+
+    elif args.command == "addfavorite":
+        MediaFactory.addfavorite(
+            userid=user_id,
+            mid=args.mid
+        )
+
+    elif args.command == "removeFavorite":
+        MediaFactory.removefavorite(
+            userid=user_id,
+            mid=args.mid
+        )
+
+    elif args.command == "notification":
+        fetchNotification(
+            userid=user_id,
+            mediaid=args.mid
+        )
 
 
 if __name__ == "__main__":
@@ -169,11 +168,7 @@ if __name__ == "__main__":
     logger.info("STARTING THE MAIN FUNCTION")
 
     try:
-
-        asyncio.run(
-            main(),
-            loop_factory=create_event_loop
-        )
+        main()
 
     except Exception:
 
