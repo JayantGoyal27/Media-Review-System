@@ -1,28 +1,36 @@
-# from db import connection as conn
-from db import pool
+﻿from db import pool, connection as conn
 import asyncio
 import csv
 from customlogging import logger
 
-async def setFavorite(userid,mid):
-    async with pool.connection() as conn:
-        cur=await conn.execute("SELECT id FROM favorite WHERE userid=%s and mediaid=%s",(userid,mid))
-        if await cur.fetchone() is not None:
+INSERT_MEDIA_QUERY = """
+    INSERT INTO media (name, type, genre)
+    VALUES (%s, %s, %s)
+    ON CONFLICT (name, type) DO NOTHING
+    RETURNING id
+"""
+
+
+def setFavorite(userid, mid):
+    with conn.transaction():
+        cur = conn.execute("SELECT id FROM favorite WHERE userid=%s and mediaid=%s", (userid, mid))
+        if cur.fetchone() is not None:
             print("ALREADY IN YOU FAVORITE")
         else:
-            await conn.execute(
+            conn.execute(
                 """
                 INSERT INTO favorite (userid,mediaid)
                 VALUES (%s,%s)
                 """,
-                (userid,mid)
+                (userid, mid)
             )
             logger.info("FAVORITE ADDED | user_id=%s | media_id=%s", userid, mid)
             print(f"{mid} : ADDED IN YOUR FAVORITE")
 
-async def deleteFavorite(userid, mid):
-    async with pool.connection() as conn:
-        cur = await conn.execute(
+
+def deleteFavorite(userid, mid):
+    with conn.transaction():
+        cur = conn.execute(
             """
             DELETE FROM favorite
             WHERE userid=%s AND mediaid=%s
@@ -30,21 +38,20 @@ async def deleteFavorite(userid, mid):
             """,
             (userid, mid)
         )
-        if await cur.fetchone() is None:
+        if cur.fetchone() is None:
             print("ALREADY NOT IN YOUR FAVORITES")
         else:
             logger.info("FAVORITE REMOVED | user_id=%s | media_id=%s", userid, mid)
             print(f"{mid} : REMOVED FROM YOUR FAVORITES")
 
-async def listFavorite(userid):
-    async with pool.connection() as conn:
-        cur = await conn.execute(
+
+def listFavorite(userid):
+    with conn.transaction():
+        cur = conn.execute(
             "SELECT mediaid FROM favorite WHERE userid=%s",
             (userid,)
         )
-
-        rows = await cur.fetchall()
-        mediaids = [row[0] for row in rows]
+        mediaids = [row[0] for row in cur.fetchall()]
 
     logger.info("FAVORITES FETCHED | user_id=%s | count=%s", userid, len(mediaids))
 
@@ -53,25 +60,10 @@ async def listFavorite(userid):
         return
 
     for media_type in ("movies", "songs", "webshows"):
-        await fetchmedia(media_type, mediaids)
-    
+        fetchmedia(media_type, mediaids)
 
-async def setMedia(name, media_type, genre):
 
-    async with pool.connection() as conn:
-
-        cur = await conn.execute(
-            """
-            INSERT INTO media (name, type, genre)
-            VALUES (%s, %s, %s)
-            ON CONFLICT (name, type) DO NOTHING
-            RETURNING id
-            """,
-            (name.lower(), media_type, genre)
-        )
-
-        result = await cur.fetchone()
-
+def reportMediaResult(result, name, media_type, genre):
     if result is None:
         logger.warning(
             f"MEDIA ALREADY EXISTS | name={name} | type={media_type}"
@@ -88,50 +80,70 @@ async def setMedia(name, media_type, genre):
 
     print(f"MEDIA CREATED : ID : {media_id}")
 
-async def deleteMedia(name,type,genre):
-    async with pool.connection() as conn:
-        cur= await conn.execute("DELETE FROM media WHERE name=%s AND type=%s AND genre=%s RETURNING id",(name.lower(),type.lower(),genre.lower()))
-        media_id=(await cur.fetchone())[0]
+
+def setMedia(name, media_type, genre):
+    with conn.transaction():
+        cur = conn.execute(INSERT_MEDIA_QUERY, (name.lower(), media_type, genre))
+        result = cur.fetchone()
+
+    reportMediaResult(result, name, media_type, genre)
+
+
+# Async variant used only by bulk import, so rows are inserted concurrently.
+async def setMediaAsync(name, media_type, genre):
+    async with pool.connection() as aconn:
+        cur = await aconn.execute(INSERT_MEDIA_QUERY, (name.lower(), media_type, genre))
+        result = await cur.fetchone()
+
+    reportMediaResult(result, name, media_type, genre)
+
+
+def deleteMedia(name, type, genre):
+    with conn.transaction():
+        cur = conn.execute("DELETE FROM media WHERE name=%s AND type=%s AND genre=%s RETURNING id", (name.lower(), type.lower(), genre.lower()))
+        media_id = cur.fetchone()[0]
         print(media_id)
         logger.info(f"MEDIA DELETED | id={media_id} | name={name} | genre={genre}")
 
-async def fetchmedia(type,mediaid=None):
-    async with pool.connection() as conn:
+
+def fetchmedia(type, mediaid=None):
+    with conn.transaction():
         print(f"{type.upper()}:")
         if mediaid is not None:
-            cur = await conn.execute(t"SELECT * FROM {type:i} WHERE id = ANY({mediaid})")
+            cur = conn.execute(t"SELECT * FROM {type:i} WHERE id = ANY({mediaid})")
         else:
-            cur = await conn.execute(t"SELECT * FROM {type:i}")
-        media=await cur.fetchall()
+            cur = conn.execute(t"SELECT * FROM {type:i}")
+        media = cur.fetchall()
         for mid, name, rating, genre in media:
             if rating is not None:
                 print(f"ID: {mid} | Name: {name:<20} | Rating: {rating:.2f} | Genre: {genre}")
             else:
                 print(f"ID: {mid} | Name: {name:<20} | Rating: {rating } | Genre: {genre}")
         logger.info(f"FETCHED {len(media)} ENTRIES FROM {type}")
-    
+
+
 class MediaFactory:
 
     @staticmethod
-    async def createMedia(name, type, genre):
+    def createMedia(name, type, genre):
         try:
-            return await setMedia(name.lower(),type.lower(),genre.lower())
+            return setMedia(name.lower(), type.lower(), genre.lower())
         except KeyError:
             logger.error(f"INVALID MEDIA TYPE: {genre}")
             raise ValueError(f"YOU HAVE INPUTED A WRONG TYPE: {genre}")
-        
+
     @staticmethod
     async def bulkMediaCreation(file):
-        task=[]
-        with open(file,"r") as f:
-            reader=csv.reader(f)
-            for rowNumber,row in enumerate(reader,start=1):
+        task = []
+        with open(file, "r") as f:
+            reader = csv.reader(f)
+            for rowNumber, row in enumerate(reader, start=1):
                 if not row:
                     continue
                 try:
-                    name,type,genre=row
+                    name, type, genre = row
                     task.append(
-                        MediaFactory.createMedia(name,type,genre)
+                        setMediaAsync(name.lower(), type.lower(), genre.lower())
                     )
                 except ValueError:
                     logger.error(f"INVALID ROW {rowNumber} IN {file}: {row}")
@@ -142,29 +154,30 @@ class MediaFactory:
         logger.info("BULK MEDIA IMPORT COMPLETED | count=%s", len(task))
 
     @staticmethod
-    async def deleteMedia(name, type,genre):
+    def deleteMedia(name, type, genre):
         try:
-            return await deleteMedia(name,type,genre)
+            return deleteMedia(name, type, genre)
         except KeyError:
             raise ValueError(f"YOU HAVE INPUTED A WRONG TYPE: {type}")
 
     @staticmethod
-    async def lists():
-        medias=["movies","songs","webshows"]
+    def lists():
+        medias = ["movies", "songs", "webshows"]
         for media in medias:
-            await fetchmedia(media)
+            fetchmedia(media)
 
     @staticmethod
-    async def medialist(type):
-        await fetchmedia(type)
+    def medialist(type):
+        fetchmedia(type)
 
     @staticmethod
-    async def favorite(userid):
-        await listFavorite(userid)
-    @staticmethod
-    async def addfavorite(userid,mid):
-        await setFavorite(userid,mid)
+    def favorite(userid):
+        listFavorite(userid)
 
     @staticmethod
-    async def removefavorite(userid,mid):
-        await deleteFavorite(userid,mid)
+    def addfavorite(userid, mid):
+        setFavorite(userid, mid)
+
+    @staticmethod
+    def removefavorite(userid, mid):
+        deleteFavorite(userid, mid)

@@ -77,3 +77,13 @@ media item.
 
 Application logs are written to `LOGS.log` in the current working directory.
 The file is appended to across runs; errors are also printed to the console.
+
+# Terminal 1
+$env:MEDIA_SESSION_FILE = "$HOME\.media-review\session_jayant"
+python .\src\main.py login
+python .\src\main.py favorite
+
+# Terminal 2
+$env:MEDIA_SESSION_FILE = "$HOME\.media-review\session_arpit"
+python .\src\main.py login
+python .\src\main.py recommend
