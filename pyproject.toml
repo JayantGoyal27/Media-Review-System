@@ -27,4 +27,7 @@ xfail_strict = true
 markers = [
     "unit: fast, isolated tests of a single function or class",
     "integration: tests that exercise several components together (files, threads, mocked DB)",
+    "simple: basic single-behaviour checks",
+    "intermediate: checks of error paths, edge cases and interactions between functions",
+    "advanced: concurrency, end-to-end CLI runs and multi-step scenarios",
 ]

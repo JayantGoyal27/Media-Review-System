@@ -1,186 +1,238 @@
-"""Session handling (auth.py) and user account operations (user.py)."""
-
-import asyncio
-import json
-from unittest.mock import AsyncMock, MagicMock
+"""Sessions and multi-user login: auth.py."""
 
 import pytest
-from psycopg import errors
+import redis
 
 import auth
-import user as user_module
-from user import user
+from auth import (
+    SESSION_TTL,
+    get_session_file,
+    login,
+    logout,
+    read_session_token,
+    remove_session_token,
+    save_session_token,
+    session_key,
+    signup,
+    validate_session,
+)
 
 pytestmark = pytest.mark.unit
 
 
 @pytest.fixture
-def session_file(tmp_path, monkeypatch):
-    path = tmp_path / "session" / "token"
-    monkeypatch.setenv("MEDIA_SESSION_FILE", str(path))
-    return path
+def fake_account(monkeypatch):
+    """Replace the user class: checkValidity succeeds and sets an id per username."""
+    ids = {"jayant": 1111, "arpit": 1113}
+
+    class FakeUser:
+        def __init__(self, username, password):
+            self.username, self.password = username, password
+            self._id = None
+
+        def checkValidity(self):
+            if self.password != "ok":
+                raise ValueError("INVALID USERNAME OR PASSWORD")
+            self._id = ids.get(self.username, 1)
+            return True
+
+        def addUser(self):
+            self._id = 42
+            return self._id
+
+    monkeypatch.setattr(auth, "user", FakeUser)
+    return FakeUser
 
 
 @pytest.fixture
-def auth_redis(monkeypatch):
-    client = MagicMock(name="redis_client")
-    client.eval = AsyncMock(return_value=None)
-    client.set = AsyncMock()
-    monkeypatch.setattr(auth, "redis_client", client)
-    return client
+def prompts(monkeypatch):
+    """Feed username/password answers to input() and getpass()."""
+    def _set(username, password):
+        monkeypatch.setattr("builtins.input", lambda prompt="": username)
+        monkeypatch.setattr(auth.getpass, "getpass", lambda prompt="": password)
+    return _set
 
 
-class TestSessionFile:
-    def test_get_session_file_uses_env_override(self, session_file):
-        assert auth.get_session_file() == session_file
-
-    def test_get_session_file_defaults_to_home_directory(self, monkeypatch, tmp_path):
-        monkeypatch.delenv("MEDIA_SESSION_FILE", raising=False)
-        monkeypatch.setattr(auth.Path, "home", lambda: tmp_path)
-
-        assert auth.get_session_file() == tmp_path / ".media-review" / "session"
-
-    def test_save_session_token_creates_parent_and_writes_token(self, session_file):
-        auth.save_session_token("abc123")
-
-        assert session_file.read_text(encoding="utf-8") == "abc123"
-
-    def test_read_session_token_missing_file_returns_none(self, session_file):
-        assert auth.read_session_token() is None
-
-    def test_read_session_token_strips_whitespace(self, session_file):
-        session_file.parent.mkdir(parents=True)
-        session_file.write_text("  abc123\n", encoding="utf-8")
-
-        assert auth.read_session_token() == "abc123"
-
-    def test_remove_session_token_missing_file_does_not_raise(self, session_file):
-        auth.remove_session_token()
-
-        assert not session_file.exists()
+def start_session(fake_redis, profile, user_id, token=None):
+    token = token or f"token-{profile}"
+    fake_redis.set(session_key(token), user_id, ex=SESSION_TTL)
+    save_session_token(token, profile)
+    return token
 
 
+@pytest.mark.simple
+class TestSessionFiles:
+    def test_session_key_has_prefix(self):
+        assert session_key("abc") == "session:abc"
+
+    def test_default_profile_file_name(self, session_dir):
+        assert get_session_file() == session_dir / "session_default"
+
+    def test_named_profile_file_name(self, session_dir):
+        assert get_session_file("alice") == session_dir / "session_alice"
+
+    def test_save_then_read_token(self, session_dir):
+        save_session_token("tok", "alice")
+
+        assert read_session_token("alice") == "tok"
+
+    def test_read_missing_token_returns_none(self, session_dir):
+        assert read_session_token("nobody") is None
+
+    def test_remove_token_deletes_file(self, session_dir):
+        save_session_token("tok", "alice")
+
+        remove_session_token("alice")
+
+        assert not get_session_file("alice").exists()
+
+    def test_remove_missing_token_does_not_fail(self, session_dir):
+        remove_session_token("ghost")
+
+
+@pytest.mark.intermediate
+class TestProfileRules:
+    @pytest.mark.parametrize("profile", ["alice", "user_1", "A-B", "123"])
+    def test_valid_profile_names(self, session_dir, profile):
+        assert get_session_file(profile).name == f"session_{profile}"
+
+    @pytest.mark.parametrize("profile", ["../evil", "a b", "", "x/y", "name!"])
+    def test_invalid_profile_names_are_rejected(self, session_dir, profile):
+        with pytest.raises(ValueError, match="PROFILE"):
+            get_session_file(profile)
+
+    def test_env_variable_overrides_profile(self, tmp_path, monkeypatch):
+        custom = tmp_path / "custom_session"
+        monkeypatch.setenv("MEDIA_SESSION_FILE", str(custom))
+
+        assert get_session_file("alice") == custom
+
+    def test_token_is_stripped_when_read(self, session_dir):
+        session_dir.mkdir(parents=True)
+        (session_dir / "session_alice").write_text("tok\n", encoding="utf-8")
+
+        assert read_session_token("alice") == "tok"
+
+
+@pytest.mark.intermediate
 class TestValidateSession:
-    def test_validate_session_without_token_returns_none_without_redis(self, session_file, auth_redis):
-        assert asyncio.run(auth.validate_session()) is None
-        auth_redis.eval.assert_not_awaited()
+    def test_no_token_file_returns_none(self, session_dir, fake_redis):
+        assert validate_session("alice") is None
 
-    def test_validate_session_valid_token_returns_int_user_id(self, session_file, auth_redis):
-        auth.save_session_token("tok")
-        auth_redis.eval.return_value = "1113"
+    def test_valid_session_returns_user_id(self, session_dir, fake_redis):
+        start_session(fake_redis, "alice", 1111)
 
-        assert asyncio.run(auth.validate_session()) == 1113
+        assert validate_session("alice") == 1111
 
-    def test_validate_session_passes_token_and_ttl_to_script(self, session_file, auth_redis):
-        auth.save_session_token("tok")
+    def test_expired_session_returns_none(self, session_dir, fake_redis):
+        token = start_session(fake_redis, "alice", 1111)
+        fake_redis.delete(session_key(token))
 
-        asyncio.run(auth.validate_session())
+        assert validate_session("alice") is None
 
-        auth_redis.eval.assert_awaited_once_with(auth.VALIDATE_SESSION_SCRIPT, 1, auth.SESSION_KEY, "tok", auth.SESSION_TTL)
+    def test_validation_renews_ttl(self, session_dir, fake_redis):
+        token = start_session(fake_redis, "alice", 1111)
+        fake_redis.ttl[session_key(token)] = 5
 
-    def test_validate_session_rejected_token_returns_none(self, session_file, auth_redis):
-        auth.save_session_token("stale")
+        validate_session("alice")
 
-        assert asyncio.run(auth.validate_session()) is None
+        assert fake_redis.ttl[session_key(token)] == SESSION_TTL
+
+    def test_redis_down_raises_connection_error(self, session_dir, fake_redis):
+        start_session(fake_redis, "alice", 1111)
+        fake_redis.fail_with = redis.ConnectionError("down")
+
+        with pytest.raises(redis.ConnectionError):
+            validate_session("alice")
 
 
+@pytest.mark.intermediate
 class TestLoginLogout:
-    def test_login_stores_session_in_redis_and_token_on_disk(self, session_file, auth_redis, monkeypatch):
-        account = MagicMock(_id=1113, checkValidity=AsyncMock(return_value=True))
-        monkeypatch.setattr(auth, "user", MagicMock(return_value=account))
-        monkeypatch.setattr("builtins.input", lambda prompt: "  jayant  ")
-        monkeypatch.setattr(auth.getpass, "getpass", lambda prompt: "pw")
-        monkeypatch.setattr(auth.secrets, "token_urlsafe", lambda n: "fixed-token")
+    def test_login_creates_session_for_user(self, session_dir, fake_redis, fake_account, prompts):
+        prompts("jayant", "ok")
 
-        asyncio.run(auth.login())
+        login("p1")
 
-        auth_redis.set.assert_awaited_once_with(
-            auth.SESSION_KEY, json.dumps({"user_id": 1113, "token": "fixed-token"}), ex=auth.SESSION_TTL
-        )
-        assert session_file.read_text(encoding="utf-8") == "fixed-token"
+        assert validate_session("p1") == 1111
 
-    def test_login_invalid_credentials_does_not_create_session(self, session_file, auth_redis, monkeypatch):
-        account = MagicMock(checkValidity=AsyncMock(side_effect=ValueError("INVALID USERNAME OR PASSWORD")))
-        monkeypatch.setattr(auth, "user", MagicMock(return_value=account))
-        monkeypatch.setattr("builtins.input", lambda prompt: "jayant")
-        monkeypatch.setattr(auth.getpass, "getpass", lambda prompt: "wrong")
+    def test_login_strips_username(self, session_dir, fake_redis, fake_account, prompts, capsys):
+        prompts("  jayant  ", "ok")
 
-        with pytest.raises(ValueError, match="INVALID USERNAME OR PASSWORD"):
-            asyncio.run(auth.login())
+        login("p1")
 
-        auth_redis.set.assert_not_awaited()
-        assert not session_file.exists()
+        assert "LOGIN SUCCESSFUL: jayant" in capsys.readouterr().out
 
-    def test_logout_with_token_deletes_redis_session_and_file(self, session_file, auth_redis):
-        auth.save_session_token("tok")
+    def test_login_sets_session_ttl(self, session_dir, fake_redis, fake_account, prompts):
+        prompts("jayant", "ok")
 
-        asyncio.run(auth.logout())
+        login("p1")
 
-        auth_redis.eval.assert_awaited_once_with(auth.LOGOUT_SCRIPT, 1, auth.SESSION_KEY, "tok")
-        assert not session_file.exists()
+        assert list(fake_redis.ttl.values()) == [SESSION_TTL]
 
-    def test_logout_without_token_skips_redis(self, session_file, auth_redis, capsys):
-        asyncio.run(auth.logout())
+    def test_wrong_password_creates_no_session(self, session_dir, fake_redis, fake_account, prompts):
+        prompts("jayant", "bad")
 
-        auth_redis.eval.assert_not_awaited()
-        assert capsys.readouterr().out == "LOGOUT SUCCESSFUL\n"
+        with pytest.raises(ValueError):
+            login("p1")
+
+        assert (fake_redis.data, read_session_token("p1")) == ({}, None)
+
+    def test_logout_removes_session(self, session_dir, fake_redis):
+        start_session(fake_redis, "alice", 1111)
+
+        logout("alice")
+
+        assert (fake_redis.data, validate_session("alice")) == ({}, None)
+
+    def test_logout_without_session_succeeds(self, session_dir, fake_redis, capsys):
+        logout("nobody")
+
+        assert "LOGOUT SUCCESSFUL" in capsys.readouterr().out
+
+    def test_signup_reports_success(self, fake_account, prompts, capsys):
+        prompts(" newuser ", "pw")
+
+        signup()
+
+        assert "newuser : USER ADDED SUCCESSFULLY" in capsys.readouterr().out
 
 
-class TestUser:
-    @pytest.fixture
-    def db(self, use_fake_pool, fake_conn):
-        use_fake_pool(user_module)
-        return fake_conn
+@pytest.mark.advanced
+class TestMultipleUsers:
+    def test_two_profiles_are_logged_in_at_once(self, session_dir, fake_redis, fake_account, prompts):
+        prompts("jayant", "ok")
+        login("t1")
+        prompts("arpit", "ok")
+        login("t2")
 
-    def test_check_validity_correct_password_sets_id(self, db, make_cursor):
-        db.execute.return_value = make_cursor([(1113, "pw")])
-        account = user("jayant", "pw")
+        assert (validate_session("t1"), validate_session("t2")) == (1111, 1113)
 
-        assert asyncio.run(account.checkValidity()) is True
-        assert account._id == 1113
+    def test_logout_of_one_profile_keeps_the_other(self, session_dir, fake_redis, fake_account, prompts):
+        prompts("jayant", "ok")
+        login("t1")
+        prompts("arpit", "ok")
+        login("t2")
 
-    @pytest.mark.parametrize("rows", [[], [(1113, "other")]], ids=["unknown-user", "wrong-password"])
-    def test_check_validity_bad_credentials_raises_value_error(self, db, make_cursor, rows):
-        db.execute.return_value = make_cursor(rows)
+        logout("t1")
 
-        with pytest.raises(ValueError, match="INVALID USERNAME OR PASSWORD"):
-            asyncio.run(user("jayant", "pw").checkValidity())
+        assert (validate_session("t1"), validate_session("t2")) == (None, 1113)
 
-    def test_add_user_returns_new_id(self, db, make_cursor):
-        db.execute.return_value = make_cursor([(42,)])
+    def test_relogin_on_same_profile_replaces_old_session(self, session_dir, fake_redis, fake_account, prompts):
+        prompts("jayant", "ok")
+        login("t1")
+        prompts("arpit", "ok")
+        login("t1")
 
-        assert asyncio.run(user("new", "pw").addUser()) == 42
+        assert (len(fake_redis.data), validate_session("t1")) == (1, 1113)
 
-    def test_add_user_duplicate_username_raises_value_error(self, db):
-        db.execute.side_effect = errors.UniqueViolation()
+    def test_each_login_gets_a_unique_token(self, session_dir, fake_redis, fake_account, prompts):
+        prompts("jayant", "ok")
+        login("t1")
+        login("t2")
 
-        with pytest.raises(ValueError, match="ALREADY TAKEN"):
-            asyncio.run(user("taken", "pw").addUser())
+        assert read_session_token("t1") != read_session_token("t2")
 
-    def test_fetch_review_prints_and_returns_reviews(self, db, make_cursor, capsys):
-        db.execute.return_value = make_cursor([("suits", 5, "Sharp")])
-        account = user("jayant", "pw")
-        account._id = 1113
+    def test_stolen_token_of_other_profile_is_not_shared(self, session_dir, fake_redis):
+        start_session(fake_redis, "t1", 1111)
 
-        result = asyncio.run(account.fetchReview())
-
-        assert result == [("suits", 5, "Sharp")]
-        assert capsys.readouterr().out == "NAME: suits | RATING: 5 | COMMENT: Sharp\n"
-
-    def test_fetch_review_without_id_validates_first(self, db, make_cursor):
-        db.execute.side_effect = [make_cursor([(1113, "pw")]), make_cursor([])]
-
-        assert asyncio.run(user("jayant", "pw").fetchReview()) == []
-        assert db.execute.await_args.args[1] == (1113,)
-
-    def test_delete_user_removes_reviews_then_user(self, db, make_cursor):
-        db.execute.side_effect = [make_cursor([(1113, "pw")]), make_cursor(), make_cursor([(1113,)])]
-
-        assert asyncio.run(user("jayant", "pw").deleteUser()) is True
-        assert ["DELETE FROM reviews" in c.args[0] for c in db.execute.await_args_list[1:]] == [True, False]
-
-    def test_delete_user_missing_row_raises_value_error(self, db, make_cursor):
-        db.execute.side_effect = [make_cursor([(1113, "pw")]), make_cursor(), make_cursor([])]
-
-        with pytest.raises(ValueError, match="USER NOT FOUND"):
-            asyncio.run(user("jayant", "pw").deleteUser())
+        assert validate_session("t2") is None
