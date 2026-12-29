@@ -5,6 +5,10 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [
+    "argon2-cffi>=25.1.0",
+    "psycopg-pool>=3.3.4",
+    "psycopg[binary]>=3.3.11",
+    "python-dotenv>=1.2.5",
     "redis>=8.2.1",
 ]
 
