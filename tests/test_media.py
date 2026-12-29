@@ -8,7 +8,7 @@ import pytest
 import mediaFactory
 from cli import create_parser
 from mediaFactory import MediaFactory
-from review_repository import insert_review
+from review_insertion import insert_review
 
 VALID_TYPES = ["song", "movie", "show"]
 VALID_GENRES = ["pop", "action", "sci-fi", "romance", "rock", "thriller", "drama", "comedy"]

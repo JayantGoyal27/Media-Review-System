@@ -1,9 +1,9 @@
-import asyncio
-import csv
+﻿import csv
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from customlogging import logger
-from db import create_pool, create_event_loop
+import psycopg
+from db import DATABASE_URL
 from review_insertion import insert_review
 
 
@@ -65,29 +65,30 @@ def create_batches(reviews, workers):
     ]
 
 
-async def process_review_batch(reviews):
+def process_review_batch(reviews):
     affected_media = set()
+    saved = 0
 
-    worker_pool = create_pool()
+    # One connection per thread: a psycopg connection must not be shared across threads.
+    # Exiting the block commits the batch (or rolls back on error) and closes the connection.
+    with psycopg.connect(DATABASE_URL) as conn:
 
-    async with worker_pool:
+        for userid, mediaid, rating, comment in reviews:
 
-        async with worker_pool.connection() as conn:
+            # Skip rows with an unknown media id instead of rolling back the whole batch.
+            # Safe because insert_review raises this before any failing SQL statement.
+            try:
+                media_name = insert_review(conn, userid, mediaid, rating, comment)
+            except ValueError as e:
+                logger.warning(f"REVIEW SKIPPED | user={userid} | media={mediaid} | {e}")
+                continue
 
-            for userid, mediaid, rating, comment in reviews:
+            affected_media.add(media_name)
+            saved += 1
+            logger.info(f"REVIEW PROCESSED | user={userid} | media={mediaid} | thread={threading.current_thread().name}")
 
-                media_name = await insert_review(conn, userid, mediaid, rating, comment)
-                affected_media.add(media_name)
-                logger.info(f"REVIEW PROCESSED | user={userid} | media={mediaid} | thread={threading.current_thread().name}")
+    return saved, affected_media
 
-    return affected_media
-
-
-def worker(reviews):
-    return asyncio.run(
-        process_review_batch(reviews),
-        loop_factory=create_event_loop
-    )
 
 
 def submit_reviews_threaded(file_path,userid, workers=4):
@@ -105,13 +106,15 @@ def submit_reviews_threaded(file_path,userid, workers=4):
     logger.info(f"STARTING THREADED IMPORT | reviews={len(reviews)} | workers={len(batches)}")
 
     affected_media = set()
+    saved = 0
 
     with ThreadPoolExecutor(max_workers=workers) as executor:
-        results = executor.map(worker,batches)
+        results = executor.map(process_review_batch, batches)
 
-        for media_names in results:
+        for batch_saved, media_names in results:
+            saved += batch_saved
             affected_media.update(media_names)
 
-    logger.info(f"THREADED DATABASE IMPORT COMPLETED | reviews={len(reviews)}")
+    logger.info(f"THREADED DATABASE IMPORT COMPLETED | reviews={len(reviews)} | saved={saved}")
 
-    return len(reviews), affected_media
+    return saved, affected_media

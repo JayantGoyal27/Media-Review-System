@@ -1,68 +1,38 @@
-import json
-import os
+﻿import os
+import re
 import secrets
 from pathlib import Path
 import getpass
 
 from redis_cache import redis_client
 from user import user
+from customlogging import logger
 
 
-SESSION_KEY = "active_session"
+SESSION_PREFIX = "session:"
 SESSION_TTL = 300
 
 
-# Atomic session validation + TTL renewal
-VALIDATE_SESSION_SCRIPT = """
-local session = redis.call('GET', KEYS[1])
-
-if not session then
-    return nil
-end
-
-local data = cjson.decode(session)
-
-if data.token ~= ARGV[1] then
-    return nil
-end
-
-redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2]))
-
-return tostring(data.user_id)
-"""
+def session_key(token):
+    return f"{SESSION_PREFIX}{token}"
 
 
-# Atomic logout
-LOGOUT_SCRIPT = """
-local session = redis.call('GET', KEYS[1])
-
-if not session then
-    return 0
-end
-
-local data = cjson.decode(session)
-
-if data.token ~= ARGV[1] then
-    return 0
-end
-
-return redis.call('DEL', KEYS[1])
-"""
-
-
-def get_session_file():
+def get_session_file(profile="default"):
 
     session_path = os.environ.get("MEDIA_SESSION_FILE")
 
     if session_path:
         return Path(session_path)
 
-    return Path.home() / ".media-review" / "session"
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", profile):
+        raise ValueError("PROFILE MAY ONLY CONTAIN LETTERS, DIGITS, '_' AND '-'")
+
+    return Path.home() / ".media-review" / f"session_{profile}"
 
 
-def save_session_token(token):
+def save_session_token(token, profile="default"):
 
-    session_file = get_session_file()
+    session_file = get_session_file(profile)
 
     session_file.parent.mkdir(
         parents=True,
@@ -75,9 +45,9 @@ def save_session_token(token):
     )
 
 
-def read_session_token():
+def read_session_token(profile="default"):
 
-    session_file = get_session_file()
+    session_file = get_session_file(profile)
 
     if not session_file.exists():
         return None
@@ -87,14 +57,14 @@ def read_session_token():
     ).strip()
 
 
-def remove_session_token():
+def remove_session_token(profile="default"):
 
-    session_file = get_session_file()
+    session_file = get_session_file(profile)
 
     session_file.unlink(missing_ok=True)
 
 
-async def login():
+def login(profile="default"):
 
     username = input("ENTER USERNAME: ").strip()
 
@@ -102,72 +72,68 @@ async def login():
 
     account = user(username, password)
 
-    # IMPORTANT: Await credential verification
-    await account.checkValidity()
+    account.checkValidity()
+
+    # Replace any session this profile already had.
+    old_token = read_session_token(profile)
+    if old_token:
+        redis_client.delete(session_key(old_token))
 
     token = secrets.token_urlsafe(32)
 
-    session_data = {
-        "user_id": account._id,
-        "token": token
-    }
-
-    await redis_client.set(
-        SESSION_KEY,
-        json.dumps(session_data),
+    redis_client.set(
+        session_key(token),
+        account._id,
         ex=SESSION_TTL
     )
 
-    save_session_token(token)
+    save_session_token(token, profile)
 
-    print(f"LOGIN SUCCESSFUL: {username}")
+    logger.info("LOGIN SUCCESSFUL | user_id=%s | profile=%s", account._id, profile)
+    print(f"LOGIN SUCCESSFUL: {username} (profile: {profile})")
     print(f"SESSION TTL: {SESSION_TTL} seconds")
 
-async def signup():
+
+def signup():
     print("SIGNING UP")
-    username=input("ENTER USERNAME: ")
-    password=getpass.getpass("ENTER PASSWORD ")
-    userr=user(username,password)
-    id=await userr.addUser()
+    username = input("ENTER USERNAME: ").strip()
+    password = getpass.getpass("ENTER PASSWORD ")
+    userr = user(username, password)
+    id = userr.addUser()
     if id:
         print(f"{username} : USER ADDED SUCCESSFULLY")
     else:
-        print(f"SOME ERROR OCCURED WHILE CREATING PLEASE TRY AGAIN")
+        print("SOME ERROR OCCURED WHILE CREATING PLEASE TRY AGAIN")
 
-async def validate_session():
 
-    token = read_session_token()
+def validate_session(profile="default"):
+
+    token = read_session_token(profile)
 
     if not token:
         return None
 
-    user_id = await redis_client.eval(
-        VALIDATE_SESSION_SCRIPT,
-        1,
-        SESSION_KEY,
-        token,
-        SESSION_TTL
+    # GETEX reads the session and renews its TTL atomically.
+    user_id = redis_client.getex(
+        session_key(token),
+        ex=SESSION_TTL
     )
 
     if user_id is None:
+        logger.warning("SESSION VALIDATION FAILED | profile=%s", profile)
         return None
 
     return int(user_id)
 
 
-async def logout():
+def logout(profile="default"):
 
-    token = read_session_token()
+    token = read_session_token(profile)
 
     if token:
+        redis_client.delete(session_key(token))
 
-        await redis_client.eval(
-            LOGOUT_SCRIPT,
-            1,
-            SESSION_KEY,
-            token
-        )
+    remove_session_token(profile)
 
-    remove_session_token()
-
+    logger.info("LOGOUT COMPLETED | profile=%s", profile)
     print("LOGOUT SUCCESSFUL")

@@ -1,5 +1,22 @@
-from db import pool
+﻿from db import connection as conn
 from psycopg import errors
+from customlogging import logger
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError
+import secrets
+
+hasher = PasswordHasher()
+
+
+def verify_password(stored_password, password):
+    if stored_password.startswith("$argon2"):
+        try:
+            return hasher.verify(stored_password, password)
+        except (VerificationError, InvalidHashError):
+            return False
+
+    # Legacy plaintext row from before hashing was added.
+    return secrets.compare_digest(stored_password.encode(), password.encode())
 
 
 class user:
@@ -10,23 +27,25 @@ class user:
         self._id = None
 
     # REGISTER USER
-    async def addUser(self):
+    def addUser(self):
 
-        async with pool.connection() as conn:
+        with conn.transaction():
 
             try:
-                cur = await conn.execute(
+                cur = conn.execute(
                     """
                     INSERT INTO users (username, password)
                     VALUES (%s, %s)
                     RETURNING id
                     """,
-                    (self._username, self._password)
+                    (self._username, hasher.hash(self._password))
                 )
 
-                self._id = (await cur.fetchone())[0]
+                self._id = (cur.fetchone())[0]
+                logger.info("USER CREATED | user_id=%s", self._id)
 
             except errors.UniqueViolation:
+                logger.warning("USER CREATION REJECTED | duplicate username")
                 raise ValueError(
                     "PLEASE CHOOSE A DIFFERENT USERNAME | ALREADY TAKEN"
                 )
@@ -34,11 +53,11 @@ class user:
         return self._id
 
     # VALIDATE USER LOGIN
-    async def checkValidity(self):
+    def checkValidity(self):
 
-        async with pool.connection() as conn:
+        with conn.transaction():
 
-            cur = await conn.execute(
+            cur = conn.execute(
                 """
                 SELECT id, password
                 FROM users
@@ -47,31 +66,41 @@ class user:
                 (self._username,)
             )
 
-            result = await cur.fetchone()
+            result = cur.fetchone()
 
             if result is None:
+                logger.warning("LOGIN REJECTED | invalid credentials")
                 raise ValueError(
                     "INVALID USERNAME OR PASSWORD"
                 )
 
             self._id, stored_password = result
 
-            if stored_password != self._password:
+            if not verify_password(stored_password, self._password):
+                logger.warning("LOGIN REJECTED | invalid credentials")
                 raise ValueError(
                     "INVALID USERNAME OR PASSWORD"
                 )
 
+            # Upgrade old plaintext passwords (or outdated hashes) on successful login.
+            if not stored_password.startswith("$argon2") or hasher.check_needs_rehash(stored_password):
+                conn.execute(
+                    "UPDATE users SET password = %s WHERE id = %s",
+                    (hasher.hash(self._password), self._id)
+                )
+                logger.info("PASSWORD HASH UPGRADED | user_id=%s", self._id)
+
             return True
 
     # FETCH USER REVIEWS
-    async def fetchReview(self):
+    def fetchReview(self):
 
         if self._id is None:
-            await self.checkValidity()
+            self.checkValidity()
 
-        async with pool.connection() as conn:
+        with conn.transaction():
 
-            cur = await conn.execute(
+            cur = conn.execute(
                 """
                 SELECT
                     m.name AS medianame,
@@ -85,7 +114,13 @@ class user:
                 (self._id,)
             )
 
-            reviews = await cur.fetchall()
+            reviews = cur.fetchall()
+
+        logger.info(
+            "USER REVIEWS FETCHED | user_id=%s | count=%s",
+            self._id,
+            len(reviews)
+        )
 
         if not reviews:
             print("NO REVIEWS FOUND")
@@ -101,14 +136,14 @@ class user:
         return reviews
 
     # DELETE USER
-    async def deleteUser(self):
+    def deleteUser(self):
 
-        await self.checkValidity()
+        self.checkValidity()
 
-        async with pool.connection() as conn:
+        with conn.transaction():
 
             # Delete reviews belonging to the user first
-            await conn.execute(
+            conn.execute(
                 """
                 DELETE FROM reviews
                 WHERE userid = %s
@@ -117,7 +152,7 @@ class user:
             )
 
             # Delete user account
-            cur = await conn.execute(
+            cur = conn.execute(
                 """
                 DELETE FROM users
                 WHERE id = %s
@@ -126,11 +161,12 @@ class user:
                 (self._id,)
             )
 
-            deleted_user = await cur.fetchone()
+            deleted_user = cur.fetchone()
 
         if deleted_user is None:
             raise ValueError("USER NOT FOUND")
 
+        logger.info("USER DELETED | user_id=%s", self._id)
         print("USER DELETED SUCCESSFULLY")
 
         return True

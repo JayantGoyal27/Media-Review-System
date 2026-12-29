@@ -1,7 +1,8 @@
-import asyncio
-from db import pool
+﻿from db import connection as conn
+from customlogging import logger
 
-async def get_notifications(userid, mediaid):
+
+def get_notifications(userid, mediaid):
     query = """
         SELECT n.id, m.name, r.ratings, r.comments
         FROM notifications n
@@ -19,29 +20,42 @@ async def get_notifications(userid, mediaid):
         ORDER BY n.created_at ASC, n.id ASC;
     """
 
-    async with pool.connection() as conn:
-        cur = await conn.execute(
-            query, (userid, mediaid, userid)
-        )
-        return await cur.fetchall()
+    with conn.transaction():
+        cur = conn.execute(query, (userid, mediaid, userid))
+        notifications = cur.fetchall()
 
-async def mark_as_read(userid, notification_ids):
+    logger.info(
+        "NOTIFICATIONS FETCHED | user_id=%s | media_id=%s | count=%s",
+        userid,
+        mediaid,
+        len(notifications)
+    )
+    return notifications
+
+
+def mark_as_read(userid, notification_ids):
     query = """
         INSERT INTO notification_reads (userid, notification_id)
         VALUES (%s, %s)
         ON CONFLICT DO NOTHING;
     """
 
-    async with pool.connection() as conn:
-        async with conn.cursor() as cur:
-            await cur.executemany(
+    with conn.transaction():
+        with conn.cursor() as cur:
+            cur.executemany(
                 query,
                 [(userid, nid) for nid in notification_ids]
             )
 
+    logger.info(
+        "NOTIFICATIONS MARKED READ | user_id=%s | count=%s",
+        userid,
+        len(notification_ids)
+    )
 
-async def fetchNotification(userid,mediaid):
-    notifications = await get_notifications(userid,mediaid)
+
+def fetchNotification(userid, mediaid):
+    notifications = get_notifications(userid, mediaid)
 
     if notifications:
         for nid, name, rating, comment in notifications:
@@ -49,7 +63,7 @@ async def fetchNotification(userid,mediaid):
             print(f"Rating: {rating}/5")
             print(f"Comment: {comment}")
 
-        await mark_as_read(
+        mark_as_read(
             userid,
             [row[0] for row in notifications]
         )

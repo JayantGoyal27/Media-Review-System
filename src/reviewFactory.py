@@ -1,10 +1,9 @@
-import asyncio
-import json
+﻿import json
 import random
 import redis.exceptions
 
 from customlogging import logger
-from db import pool
+from db import connection as conn
 
 from review_insertion import insert_review
 from threading_reviews import submit_reviews_threaded
@@ -20,23 +19,17 @@ from redis_cache import (
 class reviewFactory:
 
     @staticmethod
-    async def addReview(uid, mid, rating, comments):
+    def addReview(uid, mid, rating, comments):
         """
         Insert a single review and invalidate its cache.
         """
 
-        async with pool.connection() as conn:
+        with conn.transaction():
 
-            media_name = await insert_review(
-                conn,
-                uid,
-                mid,
-                rating,
-                comments
-            )
+            media_name = insert_review(conn,uid,mid,rating,comments)
 
         # Database transaction has committed.
-        await invalidate_reviews_cache(media_name)
+        invalidate_reviews_cache(media_name)
 
         logger.info(
             f"SINGLE REVIEW COMPLETED | "
@@ -47,19 +40,14 @@ class reviewFactory:
 
 
     @staticmethod
-    async def bulk_review(file, user_id, workers=4):
+    def bulk_review(file, user_id, workers=4):
 
         logger.info(
             f"STARTING BULK REVIEW | "
             f"file={file} | workers={workers} | user={user_id}"
         )
 
-        count, affected_media = await asyncio.to_thread(
-            submit_reviews_threaded,
-            file,
-            user_id,
-            workers
-        )
+        count, affected_media = submit_reviews_threaded(file, user_id, workers)
 
         if count == 0:
             print("No valid reviews found in CSV")
@@ -67,7 +55,7 @@ class reviewFactory:
 
         for media_name in affected_media:
 
-            await invalidate_reviews_cache(media_name)
+            invalidate_reviews_cache(media_name)
 
             logger.info(
                 f"CACHE INVALIDATED | media={media_name}"
@@ -87,7 +75,7 @@ class reviewFactory:
 
 
     @staticmethod
-    async def fetch_reviews(media: str, k: int | None = None):
+    def fetch_reviews(media: str, k: int | None = None):
 
         if k is not None and k < 0:
             raise ValueError("k must be non-negative")
@@ -97,7 +85,7 @@ class reviewFactory:
         results = None
 
         try:
-            cached_data = await redis_client.get(cache_key)
+            cached_data = redis_client.get(cache_key)
 
             if cached_data is not None:
 
@@ -118,19 +106,19 @@ class reviewFactory:
                 SELECT m.name, r.ratings, r.comments
                 FROM reviews r
                 JOIN media m ON m.id = r.mediaid
-                WHERE LOWER(m.name) = %s
+                WHERE m.name = %s
                 ORDER BY r.ratings DESC
                 LIMIT %s
             """
 
-            async with pool.connection() as conn:
+            with conn.transaction():
 
-                cur = await conn.execute(
+                cur = conn.execute(
                     query,
                     (media.lower(), k)
                 )
 
-                results = await cur.fetchall()
+                results = cur.fetchall()
 
                 logger.info(
                     f"FETCHED {len(results)} REVIEWS "
@@ -138,7 +126,7 @@ class reviewFactory:
                 )
 
             try:
-                await redis_client.set(
+                redis_client.set(
                     cache_key,
                     json.dumps(results),
                     ex=CACHE_TTL + random.randint(0, CACHE_TTL_JITTER)

@@ -1,7 +1,8 @@
-from db import pool
+﻿from db import connection as conn
+from customlogging import logger
 
 
-async def recommend_by_genre(userid: int, k: int = 10):
+def recommend_by_genre(userid: int, k: int = 10):
 
     query = """
         WITH user_preferences AS (
@@ -84,20 +85,28 @@ async def recommend_by_genre(userid: int, k: int = 10):
             rn
     """
 
-    async with pool.connection() as conn:
-        cur = await conn.execute(
+    with conn.transaction():
+        cur = conn.execute(
             query,
             (userid, userid, k)
         )
 
-        return await cur.fetchall()
+        recommendations = cur.fetchall()
+        logger.info(
+            "RECOMMENDATIONS FETCHED | user_id=%s | requested_per_type=%s | count=%s",
+            userid,
+            k,
+            len(recommendations)
+        )
+        return recommendations
 
 
-async def show_recommendations(userid: int, k: int = 10):
+def show_recommendations(userid: int, k: int = 10):
 
-    recommendations = await recommend_by_genre(userid, k)
+    recommendations = recommend_by_genre(userid, k)
 
     if not recommendations:
+        logger.info("NO RECOMMENDATIONS AVAILABLE | user_id=%s", userid)
         print("No recommendations available.")
         return
 

@@ -5,6 +5,12 @@ def create_parser():
         description="Media Review System CLI"
     )
 
+    parser.add_argument(
+        "--profile",
+        default="default",
+        help="Session profile name; use a different one per terminal to stay logged in as different users"
+    )
+
     subparsers = parser.add_subparsers(
         dest="command",
         required=True
