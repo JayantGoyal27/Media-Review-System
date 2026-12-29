@@ -1,6 +1,7 @@
 ﻿from db import pool, connection as conn
 import asyncio
 import csv
+from psycopg import errors
 from customlogging import logger
 
 INSERT_MEDIA_QUERY = """
@@ -17,13 +18,16 @@ def setFavorite(userid, mid):
         if cur.fetchone() is not None:
             print("ALREADY IN YOU FAVORITE")
         else:
-            conn.execute(
-                """
-                INSERT INTO favorite (userid,mediaid)
-                VALUES (%s,%s)
-                """,
-                (userid, mid)
-            )
+            try:
+                conn.execute(
+                    """
+                    INSERT INTO favorite (userid,mediaid)
+                    VALUES (%s,%s)
+                    """,
+                    (userid, mid)
+                )
+            except errors.ForeignKeyViolation:
+                raise ValueError(f"MEDIA ID DOES NOT EXIST: {mid}")
             logger.info("FAVORITE ADDED | user_id=%s | media_id=%s", userid, mid)
             print(f"{mid} : ADDED IN YOUR FAVORITE")
 
@@ -101,7 +105,10 @@ async def setMediaAsync(name, media_type, genre):
 def deleteMedia(name, type, genre):
     with conn.transaction():
         cur = conn.execute("DELETE FROM media WHERE name=%s AND type=%s AND genre=%s RETURNING id", (name.lower(), type.lower(), genre.lower()))
-        media_id = cur.fetchone()[0]
+        result = cur.fetchone()
+        if result is None:
+            raise ValueError(f"MEDIA NOT FOUND: {name} ({type}, {genre})")
+        media_id = result[0]
         print(media_id)
         logger.info(f"MEDIA DELETED | id={media_id} | name={name} | genre={genre}")
 
@@ -126,39 +133,40 @@ class MediaFactory:
 
     @staticmethod
     def createMedia(name, type, genre):
-        try:
-            return setMedia(name.lower(), type.lower(), genre.lower())
-        except KeyError:
-            logger.error(f"INVALID MEDIA TYPE: {genre}")
-            raise ValueError(f"YOU HAVE INPUTED A WRONG TYPE: {genre}")
+        return setMedia(name.lower(), type.lower(), genre.lower())
 
     @staticmethod
     async def bulkMediaCreation(file):
         task = []
-        with open(file, "r") as f:
+        with open(file, "r", encoding="utf-8", newline="") as f:
             reader = csv.reader(f)
             for rowNumber, row in enumerate(reader, start=1):
                 if not row:
                     continue
-                try:
-                    name, type, genre = row
-                    task.append(
-                        setMediaAsync(name.lower(), type.lower(), genre.lower())
-                    )
-                except ValueError:
-                    logger.error(f"INVALID ROW {rowNumber} IN {file}: {row}")
-                    raise ValueError("this is a value error")
+                if len(row) != 3:
+                    logger.warning(f"INVALID ROW {rowNumber} IN {file}: {row}")
+                    print(f"SKIPPING ROW {rowNumber}: expected name,type,genre")
+                    continue
+                name, type, genre = row
+                task.append(
+                    setMediaAsync(name.lower(), type.lower(), genre.lower())
+                )
 
         logger.info(f"BULK MEDIA: {len(task)} ENTRIES QUEUED FROM {file}")
-        await asyncio.gather(*task)
-        logger.info("BULK MEDIA IMPORT COMPLETED | count=%s", len(task))
+
+        # return_exceptions=True: one failed insert must not hide the result of the others.
+        results = await asyncio.gather(*task, return_exceptions=True)
+        failed = [r for r in results if isinstance(r, Exception)]
+
+        for error in failed:
+            logger.error(f"BULK MEDIA ROW FAILED | {error}")
+
+        logger.info("BULK MEDIA IMPORT COMPLETED | count=%s | failed=%s", len(task), len(failed))
+        print(f"BULK MEDIA DONE: {len(task) - len(failed)} OK, {len(failed)} FAILED")
 
     @staticmethod
     def deleteMedia(name, type, genre):
-        try:
-            return deleteMedia(name, type, genre)
-        except KeyError:
-            raise ValueError(f"YOU HAVE INPUTED A WRONG TYPE: {type}")
+        return deleteMedia(name, type, genre)
 
     @staticmethod
     def lists():

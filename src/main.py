@@ -9,6 +9,10 @@ from customlogging import logger
 
 import asyncio
 import selectors
+import sys
+
+import psycopg
+import redis
 
 
 def create_event_loop():
@@ -127,9 +131,6 @@ def main():
     elif args.command == "recommend":
 
         if args.top < 1:
-            logger.error(
-                "--top must be a positive integer"
-            )
             raise ValueError(
                 "--top must be a positive integer"
             )
@@ -170,7 +171,32 @@ if __name__ == "__main__":
     try:
         main()
 
-    except Exception:
+    # Expected user/input errors: show the message only, no traceback.
+    except ValueError as e:
+        logger.warning(f"COMMAND REJECTED | {e}")
+        print(f"ERROR: {e}")
+        sys.exit(1)
 
+    except FileNotFoundError as e:
+        logger.warning(f"FILE NOT FOUND | {e.filename}")
+        print(f"ERROR: FILE NOT FOUND: {e.filename}")
+        sys.exit(1)
+
+    except redis.ConnectionError:
+        logger.exception("REDIS CONNECTION FAILED")
+        print("ERROR: CANNOT CONNECT TO REDIS. IS IT RUNNING?")
+        sys.exit(1)
+
+    except psycopg.Error as e:
+        logger.exception("DATABASE ERROR")
+        print(f"DATABASE ERROR: {e.diag.message_primary or e}")
+        sys.exit(1)
+
+    except KeyboardInterrupt:
+        print("\nCANCELLED")
+        sys.exit(130)
+
+    except Exception:
         logger.exception("COMMAND FAILED")
-        raise
+        print("UNEXPECTED ERROR. SEE LOGS.log FOR DETAILS")
+        sys.exit(1)
