@@ -27,13 +27,7 @@ class reviewFactory:
 
         async with pool.connection() as conn:
 
-            media_name = await insert_review(
-                conn,
-                uid,
-                mid,
-                rating,
-                comments
-            )
+            media_name = await insert_review(conn,uid,mid,rating,comments)
 
         # Database transaction has committed.
         await invalidate_reviews_cache(media_name)
@@ -54,12 +48,7 @@ class reviewFactory:
             f"file={file} | workers={workers} | user={user_id}"
         )
 
-        count, affected_media = await asyncio.to_thread(
-            submit_reviews_threaded,
-            file,
-            user_id,
-            workers
-        )
+        count, affected_media = await asyncio.to_thread(submit_reviews_threaded,file,user_id,workers)
 
         if count == 0:
             print("No valid reviews found in CSV")
@@ -118,7 +107,7 @@ class reviewFactory:
                 SELECT m.name, r.ratings, r.comments
                 FROM reviews r
                 JOIN media m ON m.id = r.mediaid
-                WHERE LOWER(m.name) = %s
+                WHERE m.name = %s
                 ORDER BY r.ratings DESC
                 LIMIT %s
             """

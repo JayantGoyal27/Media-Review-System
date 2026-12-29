@@ -8,7 +8,7 @@ formatter = logging.Formatter(
     "%(asctime)s | %(levelname)s | %(name)s:%(lineno)d | %(message)s"
 )
 
-file_handler = logging.FileHandler("LOGS.log", mode="a")
+file_handler = logging.FileHandler("LOGS.log", mode="w")
 file_handler.setLevel(logging.INFO)
 file_handler.setFormatter(formatter)
 

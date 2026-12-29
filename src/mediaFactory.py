@@ -67,7 +67,7 @@ async def setMedia(name, media_type, genre):
             ON CONFLICT (name, type) DO NOTHING
             RETURNING id
             """,
-            (name, media_type, genre)
+            (name.lower(), media_type, genre)
         )
 
         result = await cur.fetchone()
