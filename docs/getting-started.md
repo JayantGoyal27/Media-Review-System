@@ -103,12 +103,12 @@ CREATE TRIGGER review_insert_trigger AFTER INSERT ON reviews
 ## 4. First run
 
 ```powershell
-python .\src\main.py signup
-python .\src\main.py login
-python .\src\main.py bulk-media --file ".\src\data\media.txt"
-python .\src\main.py get-all-media
-python .\src\main.py add-review --mid 11212 --rating 5 --comment "Great"
-python .\src\main.py recommend --top 3
+python .\main.py signup
+python .\main.py login
+python .\main.py bulk-media --file ".\src\data\media.txt"
+python .\main.py get-all-media
+python .\main.py add-review --mid 11212 --rating 5 --comment "Great"
+python .\main.py recommend --top 3
 ```
 
 Use the IDs printed by `get-all-media` for `--mid`.
@@ -118,8 +118,8 @@ Use the IDs printed by `get-all-media` for `--mid`.
 Give every terminal its own profile:
 
 ```powershell
-python .\src\main.py --profile alice login      # terminal 1
-python .\src\main.py --profile bob login        # terminal 2
+python .\main.py --profile alice login      # terminal 1
+python .\main.py --profile bob login        # terminal 2
 ```
 
 See [CLI Commands](cli-commands.md#profiles) for details.

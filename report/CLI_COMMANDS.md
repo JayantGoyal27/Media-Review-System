@@ -3,11 +3,11 @@
 Run commands from the repository root in PowerShell:
 
 ```powershell
-python .\src\main.py [--profile NAME] <command> [options]
+python .\main.py [--profile NAME] <command> [options]
 ```
 
-Use `python .\src\main.py --help` to list commands and
-`python .\src\main.py <command> --help` for a command's options.
+Use `python .\main.py --help` to list commands and
+`python .\main.py <command> --help` for a command's options.
 
 ## Before you start
 
@@ -24,9 +24,9 @@ Use `python .\src\main.py --help` to list commands and
 ## Account and session
 
 ```powershell
-python .\src\main.py signup
-python .\src\main.py login
-python .\src\main.py logout
+python .\main.py signup
+python .\main.py login
+python .\main.py logout
 ```
 
 `signup` and `login` prompt for a username and password. Passwords are stored
@@ -44,12 +44,12 @@ profile is `default`.
 
 ```powershell
 # Terminal 1
-python .\src\main.py --profile jayant login
-python .\src\main.py --profile jayant add-review --mid 11212 --rating 5
+python .\main.py --profile jayant login
+python .\main.py --profile jayant add-review --mid 11212 --rating 5
 
 # Terminal 2
-python .\src\main.py --profile arpit login
-python .\src\main.py --profile arpit recommend
+python .\main.py --profile arpit login
+python .\main.py --profile arpit recommend
 ```
 
 - The profile name is only a label for the saved login. It does not have to
@@ -63,12 +63,12 @@ python .\src\main.py --profile arpit recommend
 ## Media
 
 ```powershell
-python .\src\main.py add-media --type movie --name "Example Movie" --genre drama
-python .\src\main.py bulk-media --file ".\src\data\media.txt"
-python .\src\main.py list-media --type movies
-python .\src\main.py list-media --type songs
-python .\src\main.py list-media --type webshows
-python .\src\main.py get-all-media
+python .\main.py add-media --type movie --name "Example Movie" --genre drama
+python .\main.py bulk-media --file ".\src\data\media.txt"
+python .\main.py list-media --type movies
+python .\main.py list-media --type songs
+python .\main.py list-media --type webshows
+python .\main.py get-all-media
 ```
 
 Valid `add-media --type` values are `movie`, `song`, and `show`. For
@@ -94,11 +94,11 @@ type) does not stop the others. At the end it prints
 ## Reviews
 
 ```powershell
-python .\src\main.py add-review --mid 11212 --rating 5 --comment "Great"
-python .\src\main.py list-reviews --name "Example Movie"
-python .\src\main.py list-reviews --name "Example Movie" --k 5
-python .\src\main.py bulk-reviews --file ".\src\data\reviews_2.csv"
-python .\src\main.py bulk-reviews --file ".\src\data\reviews_3.csv" --workers 4
+python .\main.py add-review --mid 11212 --rating 5 --comment "Great"
+python .\main.py list-reviews --name "Example Movie"
+python .\main.py list-reviews --name "Example Movie" --k 5
+python .\main.py bulk-reviews --file ".\src\data\reviews_2.csv"
+python .\main.py bulk-reviews --file ".\src\data\reviews_3.csv" --workers 4
 ```
 
 - Ratings must be whole numbers from 0 to 5.
@@ -131,12 +131,12 @@ final message reports how many reviews were saved.
 ## Recommendations, favorites, and notifications
 
 ```powershell
-python .\src\main.py recommend
-python .\src\main.py recommend --top 5
-python .\src\main.py favorite
-python .\src\main.py addfavorite --mid 11212
-python .\src\main.py removeFavorite --mid 11212
-python .\src\main.py notification --mid 11212
+python .\main.py recommend
+python .\main.py recommend --top 5
+python .\main.py favorite
+python .\main.py addfavorite --mid 11212
+python .\main.py removeFavorite --mid 11212
+python .\main.py notification --mid 11212
 ```
 
 `--top` is the maximum number of recommendations **per media type**, so the
@@ -165,12 +165,12 @@ adjust the IDs if your database has different ones.
 Suggested order for a fresh test:
 
 ```powershell
-python .\src\main.py signup
-python .\src\main.py login
-python .\src\main.py bulk-media --file ".\src\data\media.txt"
-python .\src\main.py get-all-media
-python .\src\main.py bulk-reviews --file ".\src\data\reviews_2.csv"
-python .\src\main.py recommend --top 3
+python .\main.py signup
+python .\main.py login
+python .\main.py bulk-media --file ".\src\data\media.txt"
+python .\main.py get-all-media
+python .\main.py bulk-reviews --file ".\src\data\reviews_2.csv"
+python .\main.py recommend --top 3
 ```
 
 ## Errors and exit codes

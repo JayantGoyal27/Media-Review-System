@@ -1,6 +1,6 @@
-﻿from db import connection as conn
+﻿from src.db.db import connection as conn
 from psycopg import errors
-from customlogging import logger
+from src.customlogging import logger
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 import secrets

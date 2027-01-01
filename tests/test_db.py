@@ -13,11 +13,11 @@ pytestmark = pytest.mark.unit
 
 @pytest.fixture
 def load_db(monkeypatch):
-    """Execute src/db.py as a fresh module with .env loading disabled."""
+    """Execute src/db/db.py as a fresh module with .env loading disabled."""
     monkeypatch.setattr(dotenv, "load_dotenv", lambda *a, **k: False)
 
     def _load():
-        spec = importlib.util.spec_from_file_location("db_under_test", SRC_DIR / "db.py")
+        spec = importlib.util.spec_from_file_location("db_under_test", SRC_DIR / "db" / "db.py")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         return module

@@ -2,7 +2,7 @@
 
 import pytest
 
-from cli import create_parser, parse_args
+from src.services.cli import create_parser, parse_args
 
 pytestmark = pytest.mark.unit
 

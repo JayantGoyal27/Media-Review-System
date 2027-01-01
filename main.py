@@ -1,11 +1,11 @@
-﻿from cli import parse_args
-from db import pool
-from mediaFactory import MediaFactory
-from reviewFactory import reviewFactory
-from recommendation import show_recommendations
-from auth import login, validate_session, logout, signup
-from notification import fetchNotification
-from customlogging import logger
+﻿from src.services.cli import parse_args
+from src.db.db import pool
+from src.mediafactory.mediaFactory import MediaFactory
+from src.reviewfactory.reviewFactory import reviewFactory
+from src.services.recommendation import show_recommendations
+from src.auth.auth import login, validate_session, logout, signup
+from src.services.notification import fetchNotification
+from src.customlogging import logger
 
 import asyncio
 import selectors

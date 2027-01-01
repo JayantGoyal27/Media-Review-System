@@ -2,13 +2,13 @@
 import random
 import redis.exceptions
 
-from customlogging import logger
-from db import connection as conn
+from src.customlogging import logger
+from src.db.db import connection as conn
 
-from review_insertion import insert_review
-from threading_reviews import submit_reviews_threaded
+from src.reviewfactory.review_insertion import insert_review
+from src.reviewfactory.threading_reviews import submit_reviews_threaded
 
-from redis_cache import (
+from src.db.redis_cache import (
     redis_client,
     CACHE_TTL,
     CACHE_TTL_JITTER,

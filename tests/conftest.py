@@ -15,7 +15,8 @@ from string.templatelib import Template
 
 import pytest
 
-SRC_DIR = Path(__file__).resolve().parent.parent / "src"
+ROOT_DIR = Path(__file__).resolve().parent.parent
+SRC_DIR = ROOT_DIR / "src"
 DATA_DIR = SRC_DIR / "data"
 
 
@@ -228,9 +229,9 @@ def _import_app_safely():
     dotenv.load_dotenv = lambda *a, **k: False
     psycopg.connect = lambda *a, **k: FakeConnection()
     try:
-        sys.path.insert(0, str(SRC_DIR))
-        import customlogging  # noqa: F401
-        import db  # noqa: F401
+        sys.path.insert(0, str(ROOT_DIR))
+        import src.customlogging as customlogging  # noqa: F401
+        import src.db.db as db  # noqa: F401
     finally:
         logging.FileHandler = real_file_handler
         dotenv.load_dotenv = real_load_dotenv
@@ -248,7 +249,13 @@ logging.getLogger("media_review").propagate = True
 # Fixtures
 # ---------------------------------------------------------------------------
 
-DB_MODULES = ("mediaFactory", "reviewFactory", "user", "notification", "recommendation")
+DB_MODULES = (
+    "src.mediafactory.mediaFactory",
+    "src.reviewfactory.reviewFactory",
+    "src.auth.user",
+    "src.services.notification",
+    "src.services.recommendation",
+)
 
 
 @pytest.fixture
@@ -264,9 +271,9 @@ def db(monkeypatch):
 
 @pytest.fixture
 def fake_redis(monkeypatch):
-    import auth
-    import redis_cache
-    import reviewFactory
+    import src.auth.auth as auth
+    import src.db.redis_cache as redis_cache
+    import src.reviewfactory.reviewFactory as reviewFactory
 
     fake = FakeRedis()
     for module in (redis_cache, auth, reviewFactory):
@@ -304,7 +311,7 @@ class ThreadConnections:
 @pytest.fixture
 def thread_connections(monkeypatch):
     """Patch psycopg.connect used by bulk-review threads."""
-    import threading_reviews
+    import src.reviewfactory.threading_reviews as threading_reviews
 
     tc = ThreadConnections()
 

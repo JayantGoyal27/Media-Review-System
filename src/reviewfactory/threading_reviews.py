@@ -1,10 +1,10 @@
 ﻿import csv
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from customlogging import logger
+from src.customlogging import logger
 import psycopg
-from db import DATABASE_URL
-from review_insertion import insert_review
+from src.db.db import DATABASE_URL
+from src.reviewfactory.review_insertion import insert_review
 
 
 def read_reviews(file_path, userid):

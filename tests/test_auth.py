@@ -3,8 +3,8 @@
 import pytest
 import redis
 
-import auth
-from auth import (
+import src.auth.auth as auth
+from src.auth.auth import (
     SESSION_TTL,
     get_session_file,
     login,

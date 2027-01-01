@@ -1,6 +1,6 @@
 ﻿import redis
 
-from customlogging import logger
+from src.customlogging import logger
 
 CACHE_TTL = 180
 CACHE_TTL_JITTER = 60

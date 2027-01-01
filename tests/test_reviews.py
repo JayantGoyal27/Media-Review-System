@@ -5,11 +5,11 @@ import json
 import pytest
 import redis
 
-import reviewFactory as review_module
+import src.reviewfactory.reviewFactory as review_module
 from conftest import review_responder
-from redis_cache import invalidate_reviews_cache
-from review_insertion import insert_review
-from reviewFactory import reviewFactory
+from src.db.redis_cache import invalidate_reviews_cache
+from src.reviewfactory.review_insertion import insert_review
+from src.reviewfactory.reviewFactory import reviewFactory
 
 pytestmark = pytest.mark.unit
 

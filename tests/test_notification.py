@@ -2,7 +2,7 @@
 
 import pytest
 
-from notification import fetchNotification, get_notifications
+from src.services.notification import fetchNotification, get_notifications
 
 pytestmark = pytest.mark.unit
 

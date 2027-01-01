@@ -6,12 +6,12 @@ import psycopg
 import pytest
 import redis
 
-import auth
-import db as db_module
-import mediaFactory
+import src.auth.auth as auth
+import src.db.db as db_module
+import src.mediafactory.mediaFactory as mediaFactory
 from conftest import FakeAsyncPool
-from mediaFactory import MediaFactory
-from reviewFactory import reviewFactory
+from src.mediafactory.mediaFactory import MediaFactory
+from src.reviewfactory.reviewFactory import reviewFactory
 
 pytestmark = pytest.mark.integration
 

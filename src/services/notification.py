@@ -1,5 +1,5 @@
-﻿from db import connection as conn
-from customlogging import logger
+﻿from src.db.db import connection as conn
+from src.customlogging import logger
 
 
 def get_notifications(userid, mediaid):

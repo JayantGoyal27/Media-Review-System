@@ -1,8 +1,8 @@
-﻿from db import pool, connection as conn
+﻿from src.db.db import pool, connection as conn
 import asyncio
 import csv
 from psycopg import errors
-from customlogging import logger
+from src.customlogging import logger
 
 INSERT_MEDIA_QUERY = """
     INSERT INTO media (name, type, genre)

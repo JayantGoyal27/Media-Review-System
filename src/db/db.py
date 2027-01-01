@@ -1,5 +1,5 @@
 ﻿import os
-from customlogging import logger
+from src.customlogging import logger
 import psycopg
 from dotenv import load_dotenv
 from psycopg_pool import AsyncConnectionPool

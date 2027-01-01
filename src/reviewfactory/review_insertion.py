@@ -1,4 +1,4 @@
-﻿from customlogging import logger
+﻿from src.customlogging import logger
 
 
 def insert_review(conn, uid, mid, rating, comments):

@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from recommendation import recommend_by_genre, show_recommendations
+from src.services.recommendation import recommend_by_genre, show_recommendations
 
 pytestmark = pytest.mark.unit
 

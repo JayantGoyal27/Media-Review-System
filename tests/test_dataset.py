@@ -7,7 +7,7 @@ from statistics import mean
 import pytest
 
 from conftest import DATA_DIR
-from threading_reviews import read_reviews
+from src.reviewfactory.threading_reviews import read_reviews
 
 pytestmark = [pytest.mark.integration, pytest.mark.simple]
 

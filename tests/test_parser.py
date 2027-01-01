@@ -2,7 +2,7 @@
 
 import pytest
 
-from threading_reviews import read_reviews
+from src.reviewfactory.threading_reviews import read_reviews
 
 pytestmark = pytest.mark.unit
 

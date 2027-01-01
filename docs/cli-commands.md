@@ -3,7 +3,7 @@
 Run from the project root:
 
 ```powershell
-python .\src\main.py [--profile NAME] <command> [options]
+python .\main.py [--profile NAME] <command> [options]
 ```
 
 Add `--help` to any command for its options.
@@ -15,8 +15,8 @@ Add `--help` to any command for its options.
 logged in as different users at once.
 
 ```powershell
-python .\src\main.py --profile alice login
-python .\src\main.py --profile alice favorite
+python .\main.py --profile alice login
+python .\main.py --profile alice favorite
 ```
 
 Names may contain letters, digits, `_` and `-`. Without `--profile`, set
@@ -86,8 +86,8 @@ files refer to its IDs (11212 and up).
 | `reviews.txt` | 21 | `bulk-reviews` | Only two media IDs; duplicate test |
 
 ```powershell
-python .\src\main.py bulk-media --file ".\src\data\media.txt"
-python .\src\main.py bulk-reviews --file ".\src\data\reviews_2.csv"
+python .\main.py bulk-media --file ".\src\data\media.txt"
+python .\main.py bulk-reviews --file ".\src\data\reviews_2.csv"
 ```
 
 ## Messages and exit codes

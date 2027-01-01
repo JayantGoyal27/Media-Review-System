@@ -3,7 +3,7 @@
 import pytest
 from psycopg import errors
 
-from user import hasher, user, verify_password
+from src.auth.user import hasher, user, verify_password
 
 pytestmark = pytest.mark.unit
 

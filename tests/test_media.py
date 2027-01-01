@@ -5,9 +5,9 @@ import asyncio
 import pytest
 from psycopg import errors
 
-import mediaFactory
+import src.mediafactory.mediaFactory as mediaFactory
 from conftest import FakeAsyncPool
-from mediaFactory import MediaFactory
+from src.mediafactory.mediaFactory import MediaFactory
 
 pytestmark = pytest.mark.unit
 

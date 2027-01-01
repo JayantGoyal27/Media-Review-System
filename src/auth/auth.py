@@ -4,9 +4,9 @@ import secrets
 from pathlib import Path
 import getpass
 
-from redis_cache import redis_client
-from user import user
-from customlogging import logger
+from src.db.redis_cache import redis_client
+from src.auth.user import user
+from src.customlogging import logger
 
 
 SESSION_PREFIX = "session:"

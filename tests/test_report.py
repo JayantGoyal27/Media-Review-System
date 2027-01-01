@@ -5,8 +5,8 @@ from decimal import Decimal
 
 import pytest
 
-import mediaFactory
-from mediaFactory import MediaFactory, fetchmedia
+import src.mediafactory.mediaFactory as mediaFactory
+from src.mediafactory.mediaFactory import MediaFactory, fetchmedia
 
 pytestmark = pytest.mark.unit
 

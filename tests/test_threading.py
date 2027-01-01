@@ -4,9 +4,9 @@ import threading
 
 import pytest
 
-import threading_reviews
+import src.reviewfactory.threading_reviews as threading_reviews
 from conftest import review_responder
-from threading_reviews import create_batches, process_review_batch, submit_reviews_threaded
+from src.reviewfactory.threading_reviews import create_batches, process_review_batch, submit_reviews_threaded
 
 KNOWN = {11212: "song a", 11213: "song b", 11214: "song c", 11215: "song d"}
 
